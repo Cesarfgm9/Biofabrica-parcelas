@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Biofábrica – Registrar Parcela</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1a0f; color: #e8f0e8; min-height: 100vh; display: flex; flex-direction: column; font-size: 14px; }
+
+.header { background: #1a2e1a; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #2d5a2d; flex-shrink: 0; }
+.header-logo { font-size: 22px; }
+.header-title { font-size: 14px; font-weight: 700; color: #7bc67e; }
+.header-sub { font-size: 10px; color: #6a8e6a; margin-top: 1px; }
+
+.steps-bar { background: #152515; padding: 8px 12px; display: flex; gap: 2px; border-bottom: 1px solid #2d3d2d; flex-shrink: 0; }
+.step-dot { flex: 1; text-align: center; }
+.step-dot .dot { width: 22px; height: 22px; border-radius: 50%; background: #1e321e; color: #4a6a4a; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 2px; transition: all 0.3s; }
+.step-dot.active .dot { background: #4caf50; color: #0f1a0f; box-shadow: 0 0 8px rgba(76,175,80,0.5); }
+.step-dot.done .dot { background: #2d5a2d; color: #7bc67e; }
+.step-dot .lbl { font-size: 9px; color: #4a6a4a; display: block; }
+.step-dot.active .lbl, .step-dot.done .lbl { color: #7bc67e; }
+
+.map-wrap { position: relative; flex-shrink: 0; height: 260px; }
+#map { width: 100%; height: 100%; }
+
+.ov { position: absolute; z-index: 1000; }
+.instr-banner { top: 8px; left: 8px; right: 8px; background: rgba(15,26,15,0.92); border: 1px solid #4caf50; border-radius: 8px; padding: 8px 10px; font-size: 11px; color: #c8e6c9; text-align: center; line-height: 1.5; }
+.locate-btn { top: 8px; right: 8px; background: #1a2e1a; border: 1px solid #4caf50; color: #7bc67e; padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.pt-counter { top: 8px; left: 8px; background: rgba(15,26,15,0.92); border: 1px solid #3a5a3a; border-radius: 8px; padding: 5px 9px; font-size: 11px; color: #7bc67e; display: none; }
+.undo-bar { bottom: 8px; left: 50%; transform: translateX(-50%); display: none; gap: 6px; white-space: nowrap; }
+.mbt { background: #1a2e1a; border: 1px solid #4a6a4a; color: #c8e6c9; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.mbt.primary { background: #2d5a2d; border-color: #4caf50; color: #7bc67e; }
+.mbt:disabled { opacity: 0.3; cursor: not-allowed; }
+.mbt:active { opacity: 0.7; }
+
+.panel { background: #0f1a0f; flex: 1; overflow-y: auto; display: none; }
+.sec { padding: 14px 14px 0; }
+.sec:last-child { padding-bottom: 18px; }
+.sec-title { font-size: 11px; font-weight: 700; color: #4caf50; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #1e321e; }
+
+.fg { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.fg label { font-size: 10px; color: #6a9a6a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.fg input, .fg select, .fg textarea {
+  background: #1a2e1a; border: 1px solid #2d4a2d; border-radius: 8px;
+  color: #e8f0e8; font-size: 14px; padding: 10px 12px; outline: none;
+  width: 100%; font-family: inherit; appearance: none; -webkit-appearance: none;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: #4caf50; }
+.fg textarea { resize: none; height: 60px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.tipo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.tipo-btn { padding: 12px 8px; border-radius: 10px; border: 2px solid #2d4a2d; background: #1a2e1a; color: #7a9e7a; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s; }
+.tipo-btn.selected { border-color: #4caf50; background: #1e3e1e; color: #7bc67e; }
+.tipo-btn .tipo-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+.biof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.biof-btn { padding: 9px 8px; border-radius: 8px; border: 1px solid #2d4a2d; background: #1a2e1a; color: #7a9e7a; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s; line-height: 1.3; }
+.biof-btn.on { border-color: #4caf50; background: #1e3e1e; color: #c8e6c9; }
+.biof-btn .biof-initial { display: block; font-size: 16px; font-weight: 800; color: #4caf50; margin-bottom: 2px; }
+.biof-btn.on .biof-initial { color: #7bc67e; }
+
+.crf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.crf-btn { padding: 9px 6px; border-radius: 8px; border: 1px solid #2d4a2d; background: #1a2e1a; color: #7a9e7a; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s; }
+.crf-btn.on { border-color: #f9a825; background: #1e1a0e; color: #f9a825; }
+
+.nomen-box { background: #1a2e1a; border: 1px solid #2d5a2d; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.nomen-label { font-size: 9px; color: #6a9a6a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.nomen-text { font-size: 13px; font-weight: 700; color: #7bc67e; font-family: monospace; word-break: break-all; }
+.nomen-note { font-size: 10px; color: #5a7a5a; margin-top: 5px; font-style: italic; line-height: 1.4; }
+
+.submit-btn { background: #4caf50; color: #0f1a0f; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 4px; }
+.submit-btn:active { background: #388e3c; }
+
+.result { display: none; flex-direction: column; gap: 10px; padding: 14px; }
+.result-title { font-size: 15px; font-weight: 700; color: #7bc67e; }
+.result-box { background: #1a2e1a; border: 1px solid #2d5a2d; border-radius: 8px; padding: 12px; font-size: 11px; color: #c8e6c9; font-family: monospace; white-space: pre-wrap; max-height: 220px; overflow-y: auto; line-height: 1.7; }
+.act-btn { padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; border: none; width: 100%; }
+.wa-btn { background: #25d366; color: white; }
+.kml-btn { background: #1a2e1a; color: #7bc67e; border: 1px solid #4caf50 !important; }
+.reset-btn { background: transparent; color: #6a8e6a; border: 1px solid #2d4a2d !important; }
+.act-btn:active { opacity: 0.75; }
+
+.divider { height: 1px; background: #1e321e; margin: 10px 0; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; gap: 12px; }
+.toggle-row label { font-size: 13px; color: #c8e6c9; line-height: 1.3; }
+.toggle { width: 42px; height: 24px; background: #2d4a2d; border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: #4caf50; }
+.toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s; }
+.toggle.on::after { left: 21px; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🌱</div>
+  <div>
+    <div class="header-title">Biofábrica — Registrar parcela</div>
+    <div class="header-sub">Toca el mapa para marcar los límites del campo</div>
+  </div>
+</div>
+
+<div class="steps-bar">
+  <div class="step-dot active" id="s1"><div class="dot">1</div><span class="lbl">Ubicar</span></div>
+  <div class="step-dot" id="s2"><div class="dot">2</div><span class="lbl">Dibujar</span></div>
+  <div class="step-dot" id="s3"><div class="dot">3</div><span class="lbl">Datos</span></div>
+  <div class="step-dot" id="s4"><div class="dot">4</div><span class="lbl">Enviar</span></div>
+</div>
+
+<div class="map-wrap">
+  <div id="map"></div>
+  <div class="ov instr-banner" id="instrBanner">📍 Toca <strong>"Mi ubicación"</strong> para centrarte en tu campo, luego toca cada esquina del límite para dibujar el polígono</div>
+  <div class="ov pt-counter" id="ptCounter"><span id="ptNum">0</span> puntos marcados</div>
+  <button class="ov locate-btn" id="locBtn" onclick="locateMe()">🎯 Mi ubicación</button>
+  <div class="ov undo-bar" id="undoBar">
+    <button class="mbt" onclick="undoPoint()">↩ Deshacer</button>
+    <button class="mbt" onclick="clearAll()">🗑 Borrar</button>
+    <button class="mbt primary" id="closeBtn" onclick="closePoly()" disabled>✓ Listo</button>
+  </div>
+</div>
+
+<div class="panel" id="formPanel">
+
+  <div class="sec">
+    <div class="sec-title">📋 Datos del campo</div>
+    <div class="two-col">
+      <div class="fg"><label>Tu nombre</label><input type="text" id="fTec" placeholder="Técnico"></div>
+      <div class="fg"><label>Productor</label><input type="text" id="fProd" placeholder="Productor"></div>
+    </div>
+    <div class="two-col">
+      <div class="fg">
+        <label>Cultivo</label>
+        <select id="fCult">
+          <option value="">Seleccionar…</option>
+          <option>Maíz</option><option>Caña de azúcar</option><option>Trigo</option>
+          <option>Arroz</option><option>Papa</option><option>Frijol</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="fg"><label>Fecha de siembra</label><input type="date" id="fSiem"></div>
+    </div>
+    <div class="two-col">
+      <div class="fg">
+        <label>Tipo de riego</label>
+        <select id="fRiego">
+          <option value="">Seleccionar…</option>
+          <option>Temporal</option><option>Gravedad</option><option>Goteo</option>
+          <option>Aspersión</option><option>Pivote</option>
+        </select>
+      </div>
+      <div class="fg"><label>Superficie (ha)</label><input type="number" id="fHa" placeholder="ej. 2.5" step="0.1" min="0"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">🧪 Tratamiento</div>
+
+    <div class="tipo-row">
+      <div class="tipo-btn selected" id="tipoTestigo" onclick="setTipo('testigo')">
+        <span class="tipo-icon">🌾</span>Testigo
+      </div>
+      <div class="tipo-btn" id="tipoTratamiento" onclick="setTipo('tratamiento')">
+        <span class="tipo-icon">🔬</span>Tratamiento
+      </div>
+    </div>
+
+    <div class="fg">
+      <label>Fertilización química aplicada (% de la dosis)</label>
+      <select id="fFQ" onchange="onFQChange()">
+        <option value="">Seleccionar…</option>
+        <option value="0">0% — sin fertilizante químico</option>
+        <option value="25">25%</option>
+        <option value="50">50%</option>
+        <option value="75">75%</option>
+        <option value="80">80%</option>
+        <option value="100">100% — dosis completa</option>
+        <option value="150">150%</option>
+        <option value="200">200%</option>
+        <option value="otro">Otro (especificar)</option>
+      </select>
+    </div>
+    <div class="fg hidden" id="fFQOtroWrap">
+      <label>Especificar % FQ</label>
+      <input type="number" id="fFQOtro" placeholder="ej. 120" oninput="updateNomen()">
+    </div>
+
+    <div id="secTratamiento" class="hidden">
+
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <label>¿Se usó fertilizante de liberación controlada (CRF)?</label>
+        <div class="toggle" id="togCRF" onclick="toggleCRF()"></div>
+      </div>
+      <div id="crfSec" class="hidden">
+        <div class="crf-grid">
+          <div class="crf-btn" id="crfCoteN" onclick="selectCRF('CoteN')">CoteN®<br><span style="font-size:9px;opacity:0.7">N 42%</span></div>
+          <div class="crf-btn" id="crfMulticote" onclick="selectCRF('Multicote')">Multicote®<br><span style="font-size:9px;opacity:0.7">N-P-K</span></div>
+          <div class="crf-btn" id="crfOtroBtn" onclick="selectCRF('otro')">Otro…</div>
+        </div>
+        <div class="fg hidden" id="crfOtroWrap">
+          <label>Nombre del producto CRF</label>
+          <input type="text" id="crfOtroNombre" placeholder="ej. Composta, Algas, Humus…" oninput="updateNomen()">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <label>¿Se aplicaron biofertilizantes Biofábrica?</label>
+        <div class="toggle" id="togBioF" onclick="toggleBioF()"></div>
+      </div>
+      <div id="biofSec" class="hidden">
+        <div class="biof-grid">
+          <div class="biof-btn" id="bfM" onclick="toggleBioFBtn('M',this)">
+            <span class="biof-initial">M</span>Maxifer®
+          </div>
+          <div class="biof-btn" id="bfN" onclick="toggleBioFBtn('N',this)">
+            <span class="biof-initial">N</span>Nutriraíz®
+          </div>
+          <div class="biof-btn" id="bfT" onclick="toggleBioFBtn('T',this)">
+            <span class="biof-initial">T</span>Trichontrol®
+          </div>
+          <div class="biof-btn" id="bfVit" onclick="toggleBioFBtn('Vit',this)">
+            <span class="biof-initial">Vit</span>Vitaltum®
+          </div>
+          <div class="biof-btn" id="bfVitT" onclick="toggleBioFBtn('Vit+T',this)" style="grid-column:span 2;">
+            <span class="biof-initial">Vit+T</span>Vitaltum® + Trichontrol®
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="fg">
+        <label>Otros insumos aplicados (opcional)</label>
+        <input type="text" id="fOtros" placeholder="ej. Regulador de pH, ácido húmico…" oninput="updateNomen()">
+      </div>
+
+    </div>
+
+    <div class="fg" style="margin-top:10px;">
+      <label>Notas del campo (opcional)</label>
+      <textarea id="fNotas" placeholder="Años de uso de biofertilizante, tipo de suelo, historial del lote…"></textarea>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="nomen-box">
+      <div class="nomen-label">Nomenclatura borrador — Biofábrica ajustará la versión final</div>
+      <div class="nomen-text" id="nomenText">—</div>
+      <div class="nomen-note">⚠ El número de aplicaciones y la secuencia exacta se registran en el sistema de seguimiento de Biofábrica.</div>
+    </div>
+    <button class="submit-btn" onclick="genReport()">Generar reporte y compartir →</button>
+  </div>
+
+  <div class="result" id="resultSec">
+    <div class="result-title">✅ Reporte listo para enviar</div>
+    <div class="result-box" id="resultBox"></div>
+    <button class="act-btn wa-btn" onclick="shareWA()">💬 Enviar por WhatsApp a Biofábrica</button>
+    <button class="act-btn kml-btn" style="border:1px solid #4caf50;" onclick="downloadKML()">⬇ Descargar KML (para EOS)</button>
+    <button class="act-btn reset-btn" style="border:1px solid #2d4a2d; margin-top:4px;" onclick="resetAll()">+ Registrar otra parcela</button>
+  </div>
+
+</div>
+
+<script>
+let pts=[], mkrs=[], polyline, polygon, closed=false;
+const map=L.map('map',{zoomControl:false}).setView([19.5,-99.0],6);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,opacity:0.7}).addTo(map);
+
+function mkIcon(n){return L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],html:`<div style="width:24px;height:24px;background:#4caf50;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0f1a0f;font-size:10px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.5)">${n}</div>`});}
+
+map.on('click',e=>{if(!closed)addPt(e.latlng);});
+
+function addPt(ll){
+  pts.push(ll);
+  mkrs.push(L.marker(ll,{icon:mkIcon(pts.length)}).addTo(map));
+  redrawLine();
+  document.getElementById('ptNum').textContent=pts.length;
+  document.getElementById('ptCounter').style.display='block';
+  document.getElementById('instrBanner').style.display='none';
+  document.getElementById('undoBar').style.display='flex';
+  document.getElementById('closeBtn').disabled=pts.length<3;
+  setStep(2);
+}
+
+function redrawLine(){
+  if(polyline)map.removeLayer(polyline);
+  if(pts.length>=2)polyline=L.polyline(pts,{color:'#4caf50',weight:2,dashArray:'6,4'}).addTo(map);
+}
+
+function undoPoint(){
+  if(!pts.length)return;
+  pts.pop();map.removeLayer(mkrs.pop());redrawLine();
+  document.getElementById('ptNum').textContent=pts.length;
+  document.getElementById('closeBtn').disabled=pts.length<3;
+  if(!pts.length){document.getElementById('undoBar').style.display='none';document.getElementById('ptCounter').style.display='none';document.getElementById('instrBanner').style.display='block';setStep(1);}
+}
+
+function clearAll(){
+  pts=[];mkrs.forEach(m=>map.removeLayer(m));mkrs=[];
+  if(polyline){map.removeLayer(polyline);polyline=null;}
+  if(polygon){map.removeLayer(polygon);polygon=null;}
+  closed=false;
+  document.getElementById('undoBar').style.display='none';
+  document.getElementById('ptCounter').style.display='none';
+  document.getElementById('instrBanner').style.display='block';
+  document.getElementById('formPanel').style.display='none';
+  document.querySelector('.map-wrap').style.height='260px';
+  setStep(1);
+}
+
+function closePoly(){
+  if(pts.length<3)return;
+  closed=true;
+  if(polyline){map.removeLayer(polyline);polyline=null;}
+  polygon=L.polygon(pts,{color:'#4caf50',weight:2,fillColor:'#4caf50',fillOpacity:0.15}).addTo(map);
+  map.fitBounds(polygon.getBounds(),{padding:[16,16]});
+  const ha=(calcArea(pts)/10000).toFixed(2);
+  document.getElementById('fHa').value=ha;
+  document.getElementById('undoBar').style.display='none';
+  document.getElementById('ptCounter').style.display='none';
+  document.querySelector('.map-wrap').style.height='200px';
+  document.getElementById('formPanel').style.display='block';
+  setStep(3);updateNomen();
+}
+
+function calcArea(p){
+  if(p.length<3)return 0;const R=6371000;let a=0;
+  for(let i=0;i<p.length;i++){const j=(i+1)%p.length;
+    const xi=p[i].lng*Math.PI/180*R*Math.cos(p[i].lat*Math.PI/180),yi=p[i].lat*Math.PI/180*R;
+    const xj=p[j].lng*Math.PI/180*R*Math.cos(p[j].lat*Math.PI/180),yj=p[j].lat*Math.PI/180*R;
+    a+=xi*yj-xj*yi;}return Math.abs(a/2);
+}
+
+function locateMe(){
+  const b=document.getElementById('locBtn');b.textContent='⏳…';b.disabled=true;
+  navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{
+    map.setView([p.coords.latitude,p.coords.longitude],17);
+    b.textContent='✓ Ubicado';setTimeout(()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;},2000);
+  },()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;alert('No se pudo obtener la ubicación. Navega al mapa manualmente.');});
+}
+
+function setStep(n){for(let i=1;i<=4;i++){const el=document.getElementById('s'+i);el.classList.remove('active','done');if(i<n)el.classList.add('done');if(i===n)el.classList.add('active');}}
+
+let tipo='testigo',crfOn=false,biofOn=false,crfSel='',biofSel=new Set();
+
+function setTipo(t){
+  tipo=t;
+  document.getElementById('tipoTestigo').classList.toggle('selected',t==='testigo');
+  document.getElementById('tipoTratamiento').classList.toggle('selected',t==='tratamiento');
+  document.getElementById('secTratamiento').classList.toggle('hidden',t==='testigo');
+  updateNomen();
+}
+
+function onFQChange(){
+  document.getElementById('fFQOtroWrap').classList.toggle('hidden',document.getElementById('fFQ').value!=='otro');
+  updateNomen();
+}
+
+function toggleCRF(){
+  crfOn=!crfOn;
+  document.getElementById('togCRF').classList.toggle('on',crfOn);
+  document.getElementById('crfSec').classList.toggle('hidden',!crfOn);
+  if(!crfOn){crfSel='';document.querySelectorAll('.crf-btn').forEach(b=>b.classList.remove('on'));document.getElementById('crfOtroWrap').classList.add('hidden');}
+  updateNomen();
+}
+
+function selectCRF(v){
+  crfSel=v;
+  document.querySelectorAll('.crf-btn').forEach(b=>b.classList.remove('on'));
+  if(v==='CoteN')document.getElementById('crfCoteN').classList.add('on');
+  else if(v==='Multicote')document.getElementById('crfMulticote').classList.add('on');
+  else if(v==='otro')document.getElementById('crfOtroBtn').classList.add('on');
+  document.getElementById('crfOtroWrap').classList.toggle('hidden',v!=='otro');
+  updateNomen();
+}
+
+function toggleBioF(){
+  biofOn=!biofOn;
+  document.getElementById('togBioF').classList.toggle('on',biofOn);
+  document.getElementById('biofSec').classList.toggle('hidden',!biofOn);
+  if(!biofOn){biofSel.clear();document.querySelectorAll('.biof-btn').forEach(b=>b.classList.remove('on'));}
+  updateNomen();
+}
+
+function toggleBioFBtn(key,el){
+  if(key==='Vit'&&biofSel.has('Vit+T')){biofSel.delete('Vit+T');document.getElementById('bfVitT').classList.remove('on');}
+  if(key==='Vit+T'&&biofSel.has('Vit')){biofSel.delete('Vit');document.getElementById('bfVit').classList.remove('on');}
+  if(key==='T'&&biofSel.has('Vit+T')){biofSel.delete('Vit+T');document.getElementById('bfVitT').classList.remove('on');}
+  if(key==='Vit+T'&&biofSel.has('T')){biofSel.delete('T');document.getElementById('bfT').classList.remove('on');}
+  if(biofSel.has(key)){biofSel.delete(key);el.classList.remove('on');}
+  else{biofSel.add(key);el.classList.add('on');}
+  updateNomen();
+}
+
+function buildBioFStr(){
+  if(!biofOn||!biofSel.size)return'';
+  const order=['Vit+T','Vit','M','N','T'];
+  let parts=order.filter(k=>biofSel.has(k));
+  if(!parts.length)return'';
+  let str='';
+  if(parts.includes('Vit+T')){str='Vit+T';parts=parts.filter(k=>k!=='Vit+T');}
+  else if(parts.includes('Vit')){str='Vit';parts=parts.filter(k=>k!=='Vit');}
+  if(parts.length)str=(str?str+'+':'')+parts.join('');
+  return'BioF-'+str;
+}
+
+function getFQStr(){
+  const v=document.getElementById('fFQ').value;
+  if(!v)return'?% FQ';
+  if(v==='otro'){const ov=document.getElementById('fFQOtro').value;return(ov||'?')+'% FQ';}
+  return v+'% FQ';
+}
+
+function getCRFStr(){
+  if(!crfOn||!crfSel)return'';
+  if(crfSel==='otro'){const n=document.getElementById('crfOtroNombre').value;return'CRF('+(n||'?')+')';}
+  return'CRF('+crfSel+')';
+}
+
+function updateNomen(){
+  const fq=getFQStr();let parts=[];
+  if(tipo==='testigo'){parts=['Testigo',fq];}
+  else{parts.push(fq);const crf=getCRFStr();if(crf)parts.push(crf);const bf=buildBioFStr();if(bf)parts.push(bf);}
+  document.getElementById('nomenText').textContent=parts.join(' + ');
+}
+
+let repData={};
+function genReport(){
+  const tec=document.getElementById('fTec').value||'(sin nombre)';
+  const prod=document.getElementById('fProd').value||'(sin nombre)';
+  const cult=document.getElementById('fCult').value||'(sin cultivo)';
+  const siem=document.getElementById('fSiem').value;
+  const riego=document.getElementById('fRiego').value||'No especificado';
+  const ha=document.getElementById('fHa').value||'?';
+  const notas=document.getElementById('fNotas').value;
+  const otros=(document.getElementById('fOtros')||{}).value||'';
+  const nomen=document.getElementById('nomenText').textContent;
+  const crf=getCRFStr();const bf=buildBioFStr();const fq=getFQStr();
+  const centro={lat:pts.reduce((s,p)=>s+p.lat,0)/pts.length,lng:pts.reduce((s,p)=>s+p.lng,0)/pts.length};
+  const coords=pts.map((p,i)=>`  P${i+1}: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`).join('\n');
+  const fecha=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+  repData={tec,prod,cult,siem,riego,ha,notas,otros,nomen,crf,bf,fq,centro,coords,fecha};
+  const txt=`🌱 BIOFÁBRICA — REGISTRO DE PARCELA\n━━━━━━━━━━━━━━━━━━━━━━━\nFecha: ${fecha}\nTécnico: ${tec}\nProductor: ${prod}\n━━━━━━━━━━━━━━━━━━━━━━━\nCultivo: ${cult}\nSiembra: ${siem||'No indicada'}\nRiego: ${riego}\nSuperficie: ${ha} ha\n━━━━━━━━━━━━━━━━━━━━━━━\nTRATAMIENTO (borrador)\n${nomen}\n${fq}${crf?'\nCRF: '+crf:''}${bf?'\nBiofertilizantes: '+bf:''}${otros?'\nOtros insumos: '+otros:''}\n━━━━━━━━━━━━━━━━━━━━━━━\nCentro: ${centro.lat.toFixed(6)}, ${centro.lng.toFixed(6)}\nPolígono (${pts.length} pts):\n${coords}\n━━━━━━━━━━━━━━━━━━━━━━━\n${notas?'Notas: '+notas:''}`;
+  document.getElementById('resultBox').textContent=txt;
+  document.getElementById('resultSec').style.display='flex';
+  document.getElementById('resultSec').scrollIntoView({behavior:'smooth'});
+  setStep(4);
+}
+
+function shareWA(){
+  const {tec,prod,cult,siem,riego,ha,nomen,crf,bf,fq,otros,notas,centro,coords,fecha}=repData;
+  const msg=`🌱 *BIOFÁBRICA – Parcela registrada*\n📅 ${fecha} | Técnico: ${tec}\n\n*Productor:* ${prod}\n*Cultivo:* ${cult} | *Siembra:* ${siem||'N/D'}\n*Riego:* ${riego} | *Superficie:* ${ha} ha\n\n*Tratamiento (borrador):*\n${nomen}\n${fq}${crf?'\nCRF: '+crf:''}${bf?'\nBiof: '+bf:''}${otros?'\nOtros: '+otros:''}\n\n📍 *Centro:* ${centro.lat.toFixed(6)}, ${centro.lng.toFixed(6)}\n*Polígono (${pts.length} pts):*\n${coords}${notas?'\n\n📝 '+notas:''}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+function downloadKML(){
+  const {prod,cult,nomen}=repData;
+  const coordsKML=[...pts,pts[0]].map(p=>`${p.lng},${p.lat},0`).join(' ');
+  const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document>\n<name>BF_${prod}_${cult}</name>\n<Placemark><name>${nomen}</name>\n<Polygon><outerBoundaryIs><LinearRing><coordinates>${coordsKML}</coordinates></LinearRing></outerBoundaryIs></Polygon>\n</Placemark>\n</Document></kml>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kml],{type:'application/vnd.google-earth.kml+xml'}));
+  a.download=`BF_${prod}_${cult}.kml`;a.click();
+}
+
+function resetAll(){
+  clearAll();
+  ['fTec','fProd','fSiem','fHa','fFQOtro','crfOtroNombre','fOtros','fNotas'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('fCult').value='';
+  document.getElementById('fRiego').value='';
+  document.getElementById('fFQ').value='';
+  document.getElementById('fFQOtroWrap').classList.add('hidden');
+  setTipo('testigo');crfOn=false;biofOn=false;crfSel='';biofSel.clear();
+  document.getElementById('togCRF').classList.remove('on');document.getElementById('crfSec').classList.add('hidden');
+  document.getElementById('togBioF').classList.remove('on');document.getElementById('biofSec').classList.add('hidden');
+  document.querySelectorAll('.crf-btn,.biof-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('crfOtroWrap').classList.add('hidden');
+  document.getElementById('resultSec').style.display='none';
+  updateNomen();
+}
+
+updateNomen();
+</script>
+</body>
+</html>
