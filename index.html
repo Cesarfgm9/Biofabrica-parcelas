@@ -14,6 +14,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .header-logo{font-size:22px;}
 .header-title{font-size:14px;font-weight:700;color:#7bc67e;}
 .header-sub{font-size:10px;color:#6a8e6a;margin-top:1px;}
+/* SESSION BAR */
+.session-bar{background:#0f2818;border-bottom:1px solid #2d5a2d;padding:7px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;}
+.session-info{font-size:11px;color:#7bc67e;}
+.session-info b{color:#a5d6a7;}
+.session-badge{background:#2d5a2d;color:#a5d6a7;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;}
 .steps-bar{background:#152515;padding:8px 12px;display:flex;gap:2px;border-bottom:1px solid #2d3d2d;flex-shrink:0;}
 .step-dot{flex:1;text-align:center;}
 .step-dot .dot{width:22px;height:22px;border-radius:50%;background:#1e321e;color:#4a6a4a;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:2px;transition:all 0.3s;}
@@ -41,10 +46,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sec{padding:14px 14px 0;}
 .sec:last-child{padding-bottom:18px;}
 .sec-title{font-size:11px;font-weight:700;color:#4caf50;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #1e321e;}
+.sec-title .lock{font-size:9px;color:#5a7a5a;font-weight:600;text-transform:none;letter-spacing:0;float:right;}
 .fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
 .fg label{font-size:10px;color:#6a9a6a;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
 .fg input,.fg select,.fg textarea{background:#1a2e1a;border:1px solid #2d4a2d;border-radius:8px;color:#e8f0e8;font-size:14px;padding:10px 12px;outline:none;width:100%;font-family:inherit;appearance:none;-webkit-appearance:none;}
 .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#4caf50;}
+.fg input:disabled,.fg select:disabled{opacity:0.55;background:#152515;}
 .fg textarea{resize:none;height:60px;}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .tipo-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
@@ -87,14 +94,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .geo-dot.warn{background:#f9a825;}
 .geo-dot.loading{background:#64b5f6;animation:pulse 1s infinite;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+/* REGISTERED TREATMENTS LIST */
+.treat-list{margin-bottom:10px;}
+.treat-item{background:#152515;border:1px solid #2d5a2d;border-radius:8px;padding:9px 11px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.treat-item-info{font-size:11px;color:#c8e6c9;font-family:monospace;word-break:break-all;line-height:1.4;}
+.treat-item-del{background:none;border:none;color:#7a5a5a;font-size:15px;cursor:pointer;flex-shrink:0;}
+.btn-add-treat{background:#1a3e2a;color:#7bc67e;border:1px solid #4caf50;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-bottom:8px;}
+.btn-add-treat:active{background:#2d5a2d;}
 .submit-btn{background:#4caf50;color:#0f1a0f;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:4px;}
 .submit-btn:active{background:#388e3c;}
 .result{display:none;flex-direction:column;gap:10px;padding:14px;}
 .result-title{font-size:15px;font-weight:700;color:#7bc67e;}
-.result-box{background:#1a2e1a;border:1px solid #2d5a2d;border-radius:8px;padding:12px;font-size:11px;color:#c8e6c9;font-family:monospace;white-space:pre-wrap;max-height:220px;overflow-y:auto;line-height:1.7;}
+.map-snapshot{width:100%;border-radius:8px;border:1px solid #2d5a2d;}
+.result-box{background:#1a2e1a;border:1px solid #2d5a2d;border-radius:8px;padding:12px;font-size:11px;color:#c8e6c9;font-family:monospace;white-space:pre-wrap;max-height:240px;overflow-y:auto;line-height:1.6;}
 .act-btn{padding:13px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;border:none;width:100%;}
 .wa-btn{background:#25d366;color:white;}
 .xl-btn{background:#1a6e1a;color:#c8e6c9;}
+.img-btn{background:#1a4e6e;color:#c8e6c9;}
 .reset-btn{background:transparent;color:#6a8e6a;}
 .act-btn:active{opacity:0.75;}
 .divider{height:1px;background:#1e321e;margin:10px 0;}
@@ -111,6 +127,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
 </div>
 
+<!-- SESSION BAR -->
+<div class="session-bar" id="sessionBar">
+  <div class="session-info">Parcela: <b id="sessionId">—</b></div>
+  <div class="session-badge" id="sessionCount">0 tratamientos</div>
+</div>
+
 <div class="steps-bar">
   <div class="step-dot active" id="s1"><div class="dot">1</div><span class="lbl">Ubicar</span></div>
   <div class="step-dot" id="s2"><div class="dot">2</div><span class="lbl">Dibujar</span></div>
@@ -125,7 +147,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <button class="ov locate-btn" id="locBtn" onclick="locateMe()">🎯 Mi ubicación</button>
   <div class="ov undo-bar" id="undoBar">
     <button class="mbt" onclick="undoPoint()">↩ Deshacer</button>
-    <button class="mbt" onclick="clearAll()">🗑 Borrar</button>
+    <button class="mbt" onclick="clearDraw()">🗑 Borrar</button>
     <button class="mbt primary" id="closeBtn" onclick="closePoly()" disabled>✓ Listo</button>
   </div>
 </div>
@@ -152,7 +174,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
 
   <div class="sec">
-    <div class="sec-title">📋 Datos del campo</div>
+    <div class="sec-title">📋 Datos del campo <span class="lock hidden" id="lockCampo">🔒 fijos para esta parcela</span></div>
     <div class="two-col">
       <div class="fg"><label>Tu nombre</label><input type="text" id="fTec" placeholder="Técnico"></div>
       <div class="fg"><label>Productor</label><input type="text" id="fProd" placeholder="Nombre completo" oninput="updateAll()"></div>
@@ -208,7 +230,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
 
   <div class="sec">
-    <div class="sec-title">🧪 Tratamiento</div>
+    <div class="sec-title">🧪 Tratamiento <span class="lock" id="tratNum">#1</span></div>
     <div class="tipo-row">
       <div class="tipo-btn selected" id="tipoTestigo" onclick="setTipo('testigo')">
         <span class="tipo-icon">🌾</span>Testigo
@@ -253,52 +275,67 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
 
     <div class="fg" style="margin-top:6px;">
-      <label>Notas del campo (opcional)</label>
-      <textarea id="fNotas" placeholder="Años de uso de biofertilizante, fertilización aplicada, tipo de suelo…"></textarea>
+      <label>Notas de este tratamiento (opcional)</label>
+      <textarea id="fNotas" placeholder="Fertilización aplicada, dosis, observaciones…"></textarea>
     </div>
   </div>
 
   <div class="sec">
-    <!-- ID PARCELA (agrupador) -->
     <div class="id-parcela-box">
       <div class="id-parcela-label">🏷 ID de parcela (agrupador de tratamientos)</div>
       <div class="id-parcela-text" id="idParcelaText">—</div>
       <div class="id-parcela-note">Todos los tratamientos de esta parcela comparten este ID</div>
     </div>
-    <!-- CLAVE COMPLETA -->
     <div class="clave-box">
-      <div class="clave-label">🔑 Clave única parcela/tratamiento</div>
+      <div class="clave-label">🔑 Clave de este tratamiento</div>
       <div class="clave-text" id="claveText">—</div>
       <div class="clave-note" id="claveNote"></div>
       <div class="clave-warn hidden" id="claveWarn"></div>
     </div>
-    <!-- NOMENCLATURA -->
     <div class="nomen-box">
       <div class="nomen-label">Nomenclatura borrador — Biofábrica ajustará la versión final</div>
       <div class="nomen-text" id="nomenText">—</div>
       <div class="nomen-note">⚠ Número de aplicaciones y secuencia exacta se registran en el sistema de Biofábrica.</div>
     </div>
+
+    <!-- REGISTERED TREATMENTS -->
+    <div class="treat-list" id="treatList"></div>
+
+    <button class="btn-add-treat" onclick="registrarOtro()">➕ Registrar otro tratamiento</button>
     <button class="submit-btn" onclick="genReport()">Generar reporte y compartir →</button>
   </div>
 
   <div class="result" id="resultSec">
     <div class="result-title">✅ Reporte listo para enviar</div>
+    <img class="map-snapshot" id="mapSnapshot" alt="Mapa de la parcela"/>
     <div class="result-box" id="resultBox"></div>
     <button class="act-btn wa-btn" onclick="shareWA()">💬 Enviar por WhatsApp</button>
+    <button class="act-btn img-btn" style="border:1px solid #4caf50;margin-top:6px;" onclick="downloadMapImg()">🖼 Descargar imagen del mapa</button>
     <button class="act-btn xl-btn" style="border:1px solid #4caf50;margin-top:6px;" onclick="downloadExcel()">📊 Descargar Excel</button>
-    <button class="act-btn reset-btn" style="border:1px solid #2d4a2d;margin-top:4px;" onclick="resetAll()">+ Registrar otra parcela</button>
+    <button class="act-btn reset-btn" style="border:1px solid #2d4a2d;margin-top:4px;" onclick="resetSession()">🔄 Nueva parcela (limpiar todo)</button>
   </div>
 
 </div>
 
 <script>
-// ── MAP ──
+// ═══════════ STATE ═══════════
 let pts=[],mkrs=[],polyline,polygon,closed=false;
 let geoMunicipio='',geoEstado='',geoOk=false;
+let tipo='testigo',biofOn=false,doses=[];
+let treatments=[]; // registered treatments for this parcela
+let fieldLocked=false; // once first treatment registered, lock field data
+let mapSnapshotDataUrl='';
 
-const map=L.map('map',{zoomControl:false}).setView([19.5,-99.0],6);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20}).addTo(map);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,opacity:0.7}).addTo(map);
+const ORDER=['Vit+T','Vit','M','N','T'];
+const PRODS=[{key:'M',initial:'M',name:'Maxifer®',span:1},{key:'N',initial:'N',name:'Nutriraíz®',span:1},{key:'T',initial:'T',name:'Trichontrol®',span:1},{key:'Vit',initial:'Vit',name:'Vitaltum®',span:1},{key:'Vit+T',initial:'Vit+T',name:'Vitaltum® + Trichontrol®',span:2}];
+
+// ═══════════ MAP ═══════════
+const map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([19.5,-99.0],6);
+const satLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,crossOrigin:true}).addTo(map);
+const refLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,opacity:0.7,crossOrigin:true}).addTo(map);
+
+// keep registered polygons visible on the map
+let sessionPolygons=[];
 
 function mkIcon(n){return L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],
   html:`<div style="width:24px;height:24px;background:#4caf50;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0f1a0f;font-size:10px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.5)">${n}</div>`});}
@@ -315,12 +352,10 @@ function addPt(ll){
   document.getElementById('closeBtn').disabled=pts.length<3;
   setStep(2);
 }
-
 function redrawLine(){
   if(polyline)map.removeLayer(polyline);
-  if(pts.length>=2)polyline=L.polyline(pts,{color:'#4caf50',weight:2,dashArray:'6,4'}).addTo(map);
+  if(pts.length>=2)polyline=L.polyline(pts,{color:'#ffeb3b',weight:2,dashArray:'6,4'}).addTo(map);
 }
-
 function undoPoint(){
   if(!pts.length)return;
   pts.pop();map.removeLayer(mkrs.pop());redrawLine();
@@ -328,12 +363,11 @@ function undoPoint(){
   document.getElementById('closeBtn').disabled=pts.length<3;
   if(!pts.length){document.getElementById('undoBar').style.display='none';document.getElementById('ptCounter').style.display='none';document.getElementById('instrBanner').style.display='block';setStep(1);}
 }
-
-function clearAll(){
+function clearDraw(){
   pts=[];mkrs.forEach(m=>map.removeLayer(m));mkrs=[];
   if(polyline){map.removeLayer(polyline);polyline=null;}
   if(polygon){map.removeLayer(polygon);polygon=null;}
-  closed=false;geoMunicipio='';geoEstado='';geoOk=false;
+  closed=false;
   document.getElementById('undoBar').style.display='none';
   document.getElementById('ptCounter').style.display='none';
   document.getElementById('instrBanner').style.display='block';
@@ -341,12 +375,11 @@ function clearAll(){
   document.querySelector('.map-wrap').style.height='240px';
   setStep(1);
 }
-
 function closePoly(){
   if(pts.length<3)return;
   closed=true;
   if(polyline){map.removeLayer(polyline);polyline=null;}
-  polygon=L.polygon(pts,{color:'#4caf50',weight:2,fillColor:'#4caf50',fillOpacity:0.15}).addTo(map);
+  polygon=L.polygon(pts,{color:'#ffeb3b',weight:2,fillColor:'#ffeb3b',fillOpacity:0.15}).addTo(map);
   map.fitBounds(polygon.getBounds(),{padding:[16,16]});
   document.getElementById('fHa').value=(calcArea(pts)/10000).toFixed(2);
   document.getElementById('undoBar').style.display='none';
@@ -358,7 +391,6 @@ function closePoly(){
   reverseGeocode(c.lat,c.lng);
   updateAll();
 }
-
 function calcArea(p){
   if(p.length<3)return 0;const R=6371000;let a=0;
   for(let i=0;i<p.length;i++){const j=(i+1)%p.length;
@@ -366,58 +398,35 @@ function calcArea(p){
     const xj=p[j].lng*Math.PI/180*R*Math.cos(p[j].lat*Math.PI/180),yj=p[j].lat*Math.PI/180*R;
     a+=xi*yj-xj*yi;}return Math.abs(a/2);
 }
+function getCentroid(){return{lat:pts.reduce((s,p)=>s+p.lat,0)/pts.length,lng:pts.reduce((s,p)=>s+p.lng,0)/pts.length};}
 
-function getCentroid(){
-  return{lat:pts.reduce((s,p)=>s+p.lat,0)/pts.length,lng:pts.reduce((s,p)=>s+p.lng,0)/pts.length};
-}
-
-// ── GEOCODING ──
+// ═══════════ GEOCODING ═══════════
 function reverseGeocode(lat,lng){
+  if(fieldLocked&&geoOk){return;} // already have it from first treatment
   setGeoStatus('loading','Obteniendo municipio y estado…');
   fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=es`)
     .then(r=>r.json())
     .then(data=>{
-      const addr=data.address||{};
-      geoMunicipio=addr.municipality||addr.city||addr.town||addr.village||addr.county||'';
-      geoEstado=addr.state||'';
-      if(geoMunicipio&&geoEstado){
-        geoOk=true;
-        setGeoStatus('ok',`${geoMunicipio}, ${geoEstado}`);
-        document.getElementById('geoManualWrap').classList.add('hidden');
-      } else {
-        geoOk=false;
-        setGeoStatus('warn','No se obtuvo la ubicación automáticamente — escríbela:');
-        document.getElementById('geoManualWrap').classList.remove('hidden');
-      }
+      const a=data.address||{};
+      geoMunicipio=a.municipality||a.city||a.town||a.village||a.county||'';
+      geoEstado=a.state||'';
+      if(geoMunicipio&&geoEstado){geoOk=true;setGeoStatus('ok',`${geoMunicipio}, ${geoEstado}`);document.getElementById('geoManualWrap').classList.add('hidden');}
+      else{geoOk=false;setGeoStatus('warn','No se obtuvo la ubicación — escríbela:');document.getElementById('geoManualWrap').classList.remove('hidden');}
       updateAll();
     })
-    .catch(()=>{
-      geoOk=false;
-      setGeoStatus('warn','Sin conexión — escribe el municipio y estado manualmente:');
-      document.getElementById('geoManualWrap').classList.remove('hidden');
-      updateAll();
-    });
+    .catch(()=>{geoOk=false;setGeoStatus('warn','Sin conexión — escribe municipio y estado:');document.getElementById('geoManualWrap').classList.remove('hidden');updateAll();});
 }
+function setGeoStatus(t,m){document.getElementById('geoDot').className='geo-dot '+t;document.getElementById('geoText').textContent=m;}
+function getMunEst(){if(geoOk)return{municipio:geoMunicipio,estado:geoEstado};return{municipio:document.getElementById('fMunicipio').value.trim(),estado:document.getElementById('fEstado').value.trim()};}
 
-function setGeoStatus(type,msg){
-  document.getElementById('geoDot').className='geo-dot '+type;
-  document.getElementById('geoText').textContent=msg;
-}
-
-function getMunEst(){
-  if(geoOk)return{municipio:geoMunicipio,estado:geoEstado};
-  return{municipio:document.getElementById('fMunicipio').value.trim(),estado:document.getElementById('fEstado').value.trim()};
-}
-
-// ── COORD INPUT ──
+// ═══════════ COORD INPUT ═══════════
 function goToCoord(){
   const val=document.getElementById('coordInput').value.trim();
   const loc=parseLocation(val);
   if(loc)map.setView([loc.lat,loc.lng],17);
-  else alert('No se reconoció la ubicación. Intenta con coordenadas (20.3981, -101.1222) o un link de Google Maps.');
+  else alert('No se reconoció la ubicación. Usa coordenadas (20.3981, -101.1222) o un link de Google Maps.');
 }
 document.getElementById('coordInput').addEventListener('keydown',e=>{if(e.key==='Enter')goToCoord();});
-
 function parseLocation(val){
   let m=val.match(/@(-?\d+\.?\d+),(-?\d+\.?\d+)/);if(m)return{lat:parseFloat(m[1]),lng:parseFloat(m[2])};
   m=val.match(/[?&]q=(-?\d+\.?\d+),(-?\d+\.?\d+)/);if(m)return{lat:parseFloat(m[1]),lng:parseFloat(m[2])};
@@ -427,356 +436,433 @@ function parseLocation(val){
   if(m){const lat=parseFloat(m[1]),lng=parseFloat(m[2]);if(lat>=-90&&lat<=90&&lng>=-180&&lng<=180)return{lat,lng};}
   return null;
 }
-
 function locateMe(){
   const b=document.getElementById('locBtn');b.textContent='⏳…';b.disabled=true;
-  navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{
-    map.setView([p.coords.latitude,p.coords.longitude],17);
-    b.textContent='✓';setTimeout(()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;},2000);
-  },()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;alert('No se pudo obtener la ubicación.');});
+  navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],17);b.textContent='✓';setTimeout(()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;},2000);},()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;alert('No se pudo obtener la ubicación.');});
 }
-
 function setStep(n){for(let i=1;i<=4;i++){const el=document.getElementById('s'+i);el.classList.remove('active','done');if(i<n)el.classList.add('done');if(i===n)el.classList.add('active');}}
 
-// ── CULTIVO / CICLO ──
-function onCultivoChange(){
-  const v=document.getElementById('fCult').value;
-  document.getElementById('cultivoOtroWrap').classList.toggle('hidden',v!=='Otro');
-  document.getElementById('variedadWrap').classList.toggle('hidden',!v);
-  updateAll();
-}
-function onCicloChange(){
-  document.getElementById('cicloOtroWrap').classList.toggle('hidden',document.getElementById('fCiclo').value!=='Otro');
-}
+// ═══════════ CULTIVO / CICLO ═══════════
+function onCultivoChange(){const v=document.getElementById('fCult').value;document.getElementById('cultivoOtroWrap').classList.toggle('hidden',v!=='Otro');document.getElementById('variedadWrap').classList.toggle('hidden',!v);updateAll();}
+function onCicloChange(){document.getElementById('cicloOtroWrap').classList.toggle('hidden',document.getElementById('fCiclo').value!=='Otro');}
 
-// ── TRATAMIENTO ──
-let tipo='testigo',biofOn=false,doses=[];
-
-function setTipo(t){
-  tipo=t;
-  document.getElementById('tipoTestigo').classList.toggle('selected',t==='testigo');
-  document.getElementById('tipoTratamiento').classList.toggle('selected',t==='tratamiento');
-  document.getElementById('secTratamiento').classList.toggle('hidden',t==='testigo');
-  updateAll();
-}
-function onFQChange(){
-  document.getElementById('fFQOtroWrap').classList.toggle('hidden',document.getElementById('fFQ').value!=='otro');
-  updateAll();
-}
-function toggleBioF(){
-  biofOn=!biofOn;
-  document.getElementById('togBioF').classList.toggle('on',biofOn);
-  document.getElementById('biofSec').classList.toggle('hidden',!biofOn);
-  if(biofOn&&doses.length===0){doses=[new Set()];renderDoses();}
-  if(!biofOn){doses=[];renderDoses();}
-  updateAll();
-}
+// ═══════════ TRATAMIENTO ═══════════
+function setTipo(t){tipo=t;document.getElementById('tipoTestigo').classList.toggle('selected',t==='testigo');document.getElementById('tipoTratamiento').classList.toggle('selected',t==='tratamiento');document.getElementById('secTratamiento').classList.toggle('hidden',t==='testigo');updateAll();}
+function onFQChange(){document.getElementById('fFQOtroWrap').classList.toggle('hidden',document.getElementById('fFQ').value!=='otro');updateAll();}
+function toggleBioF(){biofOn=!biofOn;document.getElementById('togBioF').classList.toggle('on',biofOn);document.getElementById('biofSec').classList.toggle('hidden',!biofOn);if(biofOn&&doses.length===0){doses=[new Set()];renderDoses();}if(!biofOn){doses=[];renderDoses();}updateAll();}
 function addDose(){doses.push(new Set());renderDoses();updateAll();}
-function removeDose(idx){if(doses.length<=1)return;doses.splice(idx,1);renderDoses();updateAll();}
-function toggleDoseProduct(i,key){
-  const s=doses[i];
-  if(key==='Vit'&&s.has('Vit+T'))s.delete('Vit+T');
-  if(key==='Vit+T'&&s.has('Vit'))s.delete('Vit');
-  if(key==='T'&&s.has('Vit+T'))s.delete('Vit+T');
-  if(key==='Vit+T'&&s.has('T'))s.delete('T');
-  if(s.has(key))s.delete(key);else s.add(key);
-  renderDoses();updateAll();
-}
-const PRODS=[{key:'M',initial:'M',name:'Maxifer®',span:1},{key:'N',initial:'N',name:'Nutriraíz®',span:1},{key:'T',initial:'T',name:'Trichontrol®',span:1},{key:'Vit',initial:'Vit',name:'Vitaltum®',span:1},{key:'Vit+T',initial:'Vit+T',name:'Vitaltum® + Trichontrol®',span:2}];
+function removeDose(i){if(doses.length<=1)return;doses.splice(i,1);renderDoses();updateAll();}
+function toggleDoseProduct(i,key){const s=doses[i];if(key==='Vit'&&s.has('Vit+T'))s.delete('Vit+T');if(key==='Vit+T'&&s.has('Vit'))s.delete('Vit');if(key==='T'&&s.has('Vit+T'))s.delete('Vit+T');if(key==='Vit+T'&&s.has('T'))s.delete('T');if(s.has(key))s.delete(key);else s.add(key);renderDoses();updateAll();}
+function renderDoses(){const list=document.getElementById('doseList');list.innerHTML='';doses.forEach((s,idx)=>{const card=document.createElement('div');card.className='dose-card';card.innerHTML=`<div class="dose-header"><span class="dose-label">Dosis ${idx+1}</span>${doses.length>1?`<button class="dose-remove" onclick="removeDose(${idx})">✕</button>`:''}</div><div class="biof-grid">${PRODS.map(p=>`<div class="biof-btn${s.has(p.key)?' on':''}" onclick="toggleDoseProduct(${idx},'${p.key}')" style="${p.span===2?'grid-column:span 2;':''}"><span class="biof-initial">${p.initial}</span>${p.name}</div>`).join('')}</div>`;list.appendChild(card);});}
 
-function renderDoses(){
-  const list=document.getElementById('doseList');list.innerHTML='';
-  doses.forEach((s,idx)=>{
-    const card=document.createElement('div');card.className='dose-card';
-    card.innerHTML=`<div class="dose-header"><span class="dose-label">Dosis ${idx+1}</span>${doses.length>1?`<button class="dose-remove" onclick="removeDose(${idx})">✕</button>`:''}</div><div class="biof-grid">${PRODS.map(p=>`<div class="biof-btn${s.has(p.key)?' on':''}" onclick="toggleDoseProduct(${idx},'${p.key}')" style="${p.span===2?'grid-column:span 2;':''}"><span class="biof-initial">${p.initial}</span>${p.name}</div>`).join('')}</div>`;
-    list.appendChild(card);
-  });
-}
+// ═══════════ ABBREV / KEY ═══════════
+function abrevMunicipio(m){if(!m)return'???';const sw=['de','del','la','los','las','el','y'];const w=m.trim().split(/\s+/).filter(x=>!sw.includes(x.toLowerCase()));if(w.length===1)return w[0].substring(0,5).toUpperCase();return w.map(x=>x[0]).join('').substring(0,5).toUpperCase();}
+function abrevProductor(p){if(!p)return'???';const pa=p.trim().split(/\s+/);if(pa.length>=2)return(pa[0].substring(0,2)+pa[1].substring(0,2)).toUpperCase();return pa[0].substring(0,4).toUpperCase();}
+function getCultivoCode(){const v=document.getElementById('fCult').value;if(!v)return'???';if(v==='Otro'){const o=document.getElementById('fCultivoOtro').value.trim();return o?o.substring(0,6).toUpperCase():'???';}return v;}
+function getFQVal(){const v=document.getElementById('fFQ').value;if(!v)return'';if(v==='otro')return document.getElementById('fFQOtro').value||'?';return v;}
+function doseToStr(s){let parts=ORDER.filter(k=>s.has(k));if(!parts.length)return null;let str='';if(parts.includes('Vit+T')){str='Vit+T';parts=parts.filter(k=>k!=='Vit+T');}else if(parts.includes('Vit')){str='Vit';parts=parts.filter(k=>k!=='Vit');}if(parts.length)str=(str?str+'+':'')+parts.join('');return str;}
+function buildDosesStr(){if(!biofOn||!doses.length)return'';const strs=doses.map(doseToStr).filter(Boolean);if(!strs.length)return'';const allSame=strs.every(s=>s===strs[0]);if(allSame)return strs.length===1?'BioF-'+strs[0]:`BioF-${strs.length}x${strs[0]}`;const groups=[];let i=0;while(i<strs.length){let j=i+1;while(j<strs.length&&strs[j]===strs[i])j++;const c=j-i;groups.push(c>1?`${c}x${strs[i]}`:strs[i]);i=j;}return'BioF:'+groups.join('+');}
+function buildDosesStrLong(){if(!biofOn||!doses.length)return'';const strs=doses.map(doseToStr).filter(Boolean);if(!strs.length)return'';const allSame=strs.every(s=>s===strs[0]);if(allSame)return strs.length===1?'BioF-'+strs[0]:`BioF-${strs.length}x${strs[0]}`;return'BioF: '+strs.map((s,i)=>`D${i+1}(${s})`).join(' + ');}
+function getOtrosSufijo(){const o=document.getElementById('fOtros')?.value?.trim();if(!o)return'';return o.split(',')[0].trim().replace(/\s+/g,'-').substring(0,5).toUpperCase();}
 
-// ── ABBREVIATION HELPERS ──
-function abrevMunicipio(m){
-  if(!m)return'???';
-  const stopwords=['de','del','la','los','las','el','y'];
-  const words=m.trim().split(/\s+/).filter(w=>!stopwords.includes(w.toLowerCase()));
-  if(words.length===1)return words[0].substring(0,5).toUpperCase();
-  return words.map(w=>w[0]).join('').substring(0,5).toUpperCase();
-}
-
-function abrevProductor(p){
-  if(!p)return'???';
-  const parts=p.trim().split(/\s+/);
-  if(parts.length>=2)return(parts[0].substring(0,2)+parts[1].substring(0,2)).toUpperCase();
-  return parts[0].substring(0,4).toUpperCase();
-}
-
-function getCultivoCode(){
-  const v=document.getElementById('fCult').value;
-  if(!v)return'???';
-  if(v==='Otro'){
-    const o=document.getElementById('fCultivoOtro').value.trim();
-    return o?o.substring(0,6).toUpperCase():'???';
-  }
-  return v; // already uppercase full name
-}
-
-function getFQVal(){
-  const v=document.getElementById('fFQ').value;
-  if(!v)return'';
-  if(v==='otro')return document.getElementById('fFQOtro').value||'?';
-  return v;
-}
-
-// ── DOSE STRING BUILDER (with repetition compression) ──
-const ORDER=['Vit+T','Vit','M','N','T'];
-
-function doseToStr(s){
-  let parts=ORDER.filter(k=>s.has(k));
-  if(!parts.length)return null;
-  let str='';
-  if(parts.includes('Vit+T')){str='Vit+T';parts=parts.filter(k=>k!=='Vit+T');}
-  else if(parts.includes('Vit')){str='Vit';parts=parts.filter(k=>k!=='Vit');}
-  if(parts.length)str=(str?str+'+':'')+parts.join('');
-  return str;
-}
-
-function buildDosesStr(){
-  if(!biofOn||!doses.length)return'';
-  const strs=doses.map(doseToStr).filter(Boolean);
-  if(!strs.length)return'';
-
-  // Check if all doses are identical — compress to NxABC
-  const allSame=strs.every(s=>s===strs[0]);
-  if(allSame){
-    return strs.length===1?'BioF-'+strs[0]:`BioF-${strs.length}x${strs[0]}`;
-  }
-
-  // Group consecutive identical doses
-  const groups=[];
-  let i=0;
-  while(i<strs.length){
-    let j=i+1;
-    while(j<strs.length&&strs[j]===strs[i])j++;
-    const count=j-i;
-    groups.push(count>1?`${count}x${strs[i]}`:strs[i]);
-    i=j;
-  }
-  return'BioF:'+groups.join('+');
-}
-
-function buildDosesStrLong(){
-  // For the nomenclature display (human readable)
-  if(!biofOn||!doses.length)return'';
-  const strs=doses.map(doseToStr).filter(Boolean);
-  if(!strs.length)return'';
-  const allSame=strs.every(s=>s===strs[0]);
-  if(allSame)return strs.length===1?'BioF-'+strs[0]:`BioF-${strs.length}x${strs[0]}`;
-  return'BioF: '+strs.map((s,i)=>`D${i+1}(${s})`).join(' + ');
-}
-
-function getOtrosSufijo(){
-  const otros=document.getElementById('fOtros')?.value?.trim();
-  if(!otros)return'';
-  // Take first product name (up to first comma), max 5 chars
-  const first=otros.split(',')[0].trim().replace(/\s+/g,'-');
-  return first.substring(0,5).toUpperCase();
-}
-
-// ── CLAVE BUILDER ──
-function buildClave(){
+function buildIdParcela(){
   const year=new Date().getFullYear().toString().slice(-2);
   const geo=getMunEst();
-  const munAbrev=abrevMunicipio(geo.municipio);
-  const prodAbrev=abrevProductor(document.getElementById('fProd').value);
-  const cultCode=getCultivoCode();
+  return`${year}-${abrevMunicipio(geo.municipio)}-${abrevProductor(document.getElementById('fProd').value)}-${getCultivoCode()}`;
+}
+function buildClave(){
+  const idParcela=buildIdParcela();
   const fqVal=getFQVal();
-  const bf=buildDosesStr();
-  const otrSuf=getOtrosSufijo();
-
-  // ID parcela = prefix before treatment
-  const idParcela=`${year}-${munAbrev}-${prodAbrev}-${cultCode}`;
-
-  // Treatment part
   let tratPart='';
-  if(tipo==='testigo'){
-    tratPart=`TEST${fqVal||'?'}`;
-  } else {
-    tratPart=fqVal?`${fqVal}FQ`:'?FQ';
-    if(bf)tratPart+='-'+bf;
-    if(otrSuf)tratPart+='-'+otrSuf;
-  }
-
+  if(tipo==='testigo'){tratPart=`TEST${fqVal||'?'}`;}
+  else{tratPart=fqVal?`${fqVal}FQ`:'?FQ';const bf=buildDosesStr();if(bf)tratPart+='-'+bf;const otr=getOtrosSufijo();if(otr)tratPart+='-'+otr;}
   const clave=`${idParcela}-${tratPart}`;
-
-  // Missing parts
+  const geo=getMunEst();
   const missing=[];
   if(!geo.municipio)missing.push('municipio');
   if(!geo.estado)missing.push('estado');
   if(!document.getElementById('fProd').value)missing.push('productor');
   if(!document.getElementById('fCult').value)missing.push('cultivo');
   if(!fqVal)missing.push('% fertilización');
-
   return{clave,idParcela,missing,geo};
 }
 
-// ── UPDATE ALL ──
 function updateAll(){
-  const {clave,idParcela,missing,geo}=buildClave();
-
-  // ID parcela display
+  const {clave,idParcela,missing}=buildClave();
   document.getElementById('idParcelaText').textContent=idParcela;
-
-  // Clave
   document.getElementById('claveText').textContent=clave;
-
-  const noteEl=document.getElementById('claveNote');
-  const warnEl=document.getElementById('claveWarn');
-  if(missing.length===0){
-    noteEl.textContent='Clave completa. Usar en EOS y en el sistema de seguimiento.';
-    warnEl.classList.add('hidden');
-  } else {
-    noteEl.textContent='';
-    warnEl.classList.remove('hidden');
-    warnEl.textContent=`⚠ NOTA PARA BIOFÁBRICA: completar en BD — falta: ${missing.join(', ')}`;
-  }
-
-  // Nomenclatura borrador
-  const fqVal=getFQVal();
-  const fqStr=fqVal?`${fqVal}% FQ`:'?% FQ';
+  const noteEl=document.getElementById('claveNote'),warnEl=document.getElementById('claveWarn');
+  if(missing.length===0){noteEl.textContent='Clave completa.';warnEl.classList.add('hidden');}
+  else{noteEl.textContent='';warnEl.classList.remove('hidden');warnEl.textContent=`⚠ Falta: ${missing.join(', ')} (completar en BD)`;}
+  const fqVal=getFQVal();const fqStr=fqVal?`${fqVal}% FQ`:'?% FQ';
   let parts=[];
   if(tipo==='testigo'){parts=['Testigo',fqStr];}
-  else{
-    parts.push(fqStr);
-    const bf=buildDosesStrLong();if(bf)parts.push(bf);
-    const otros=document.getElementById('fOtros')?.value?.trim();if(otros)parts.push(otros);
-  }
+  else{parts.push(fqStr);const bf=buildDosesStrLong();if(bf)parts.push(bf);const o=document.getElementById('fOtros')?.value?.trim();if(o)parts.push(o);}
   document.getElementById('nomenText').textContent=parts.join(' + ');
 }
 
-// ── REPORT ──
-let repData={};
-function genReport(){
+// ═══════════ CAPTURE CURRENT TREATMENT ═══════════
+function captureTreatment(){
   const {clave,idParcela,missing,geo}=buildClave();
-  const tec=document.getElementById('fTec').value||'(sin nombre)';
-  const prod=document.getElementById('fProd').value||'(sin nombre)';
   const cultV=document.getElementById('fCult').value;
   const cultLabel={'CAÑA':'Caña de azúcar','MAIZ':'Maíz','TRIGO':'Trigo','ARROZ':'Arroz','PAPA':'Papa','FRIJOL':'Frijol'};
   const cult=cultV==='Otro'?(document.getElementById('fCultivoOtro').value||'Otro'):(cultLabel[cultV]||cultV||'(sin cultivo)');
-  const variedad=document.getElementById('fVariedad').value||'';
-  const siem=document.getElementById('fSiem').value;
-  const cicloV=document.getElementById('fCiclo').value;
-  const ciclo=cicloV==='Otro'?(document.getElementById('fCicloOtro').value||'Otro'):cicloV||'';
-  const riego=document.getElementById('fRiego').value||'No especificado';
-  const ha=document.getElementById('fHa').value||'?';
-  const notas=document.getElementById('fNotas').value;
-  const otros=document.getElementById('fOtros')?.value||'';
-  const nomen=document.getElementById('nomenText').textContent;
-  const bf=buildDosesStrLong();
   const fqVal=getFQVal();
-  const fqStr=fqVal?`${fqVal}% FQ`:'No especificado';
-  const doseDetail=doses.map((s,i)=>{const ps=ORDER.filter(k=>s.has(k));return`  Dosis ${i+1}: ${ps.length?ps.join(' + '):'(vacía)'}`; }).join('\n')||'  No aplica';
-  const centro=pts.length?getCentroid():{lat:0,lng:0};
-  const coords=pts.map((p,i)=>`  P${i+1}: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`).join('\n')||'  No dibujado';
-  const fecha=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
-  const incompleta=missing.length>0;
-  const notaIA=incompleta?`\n⚠ NOTA PARA IA AL CAPTURAR: clave incompleta.\nSolicitar al operador: ${missing.join(', ')}.\nClave provisional: ${clave}`:'';
-
-  repData={clave,idParcela,incompleta,missing,tec,prod,cult,variedad,siem,ciclo,riego,ha,notas,otros,nomen,fqStr,bf,doseDetail,centro,coords,fecha,geo,tipo};
-
-  const txt=
-`🌱 BIOFÁBRICA — REGISTRO DE PARCELA
-━━━━━━━━━━━━━━━━━━━━━━━
-🏷  ID PARCELA (agrupador): ${idParcela}
-🔑 CLAVE TRATAMIENTO: ${clave}${incompleta?' [INCOMPLETA]':''}${notaIA}
-━━━━━━━━━━━━━━━━━━━━━━━
-Fecha registro: ${fecha}
-Técnico: ${tec}
-Productor: ${prod}
-━━━━━━━━━━━━━━━━━━━━━━━
-UBICACIÓN
-Municipio: ${geo.municipio||'(no obtenido — completar)'}
-Estado: ${geo.estado||'(no obtenido — completar)'}
-Centro parcela: ${pts.length?centro.lat.toFixed(6)+', '+centro.lng.toFixed(6):'No dibujado'}
-Polígono (${pts.length} puntos):
-${coords}
-━━━━━━━━━━━━━━━━━━━━━━━
-CAMPO
-Cultivo: ${cult}${variedad?' ('+variedad+')':''}
-Ciclo: ${ciclo||'No indicado'}
-Siembra: ${siem||'No indicada'}
-Riego: ${riego}
-Superficie: ${ha} ha
-━━━━━━━━━━━━━━━━━━━━━━━
-TRATAMIENTO
-Tipo: ${tipo==='testigo'?'Testigo':'Tratamiento'}
-Nomenclatura borrador: ${nomen}
-Fertilización química: ${fqStr}${biofOn&&bf?'\nBiofertilizantes:\n'+doseDetail:''}${otros?'\nOtros insumos: '+otros:''}
-━━━━━━━━━━━━━━━━━━━━━━━
-${notas?'NOTAS: '+notas:''}`;
-
-  document.getElementById('resultBox').textContent=txt;
-  document.getElementById('resultSec').style.display='flex';
-  document.getElementById('resultSec').scrollIntoView({behavior:'smooth'});
-  setStep(4);
+  return{
+    clave,idParcela,missing:[...missing],
+    tipo,
+    fqStr:fqVal?`${fqVal}% FQ`:'No especificado',
+    nomen:document.getElementById('nomenText').textContent,
+    biofOn,
+    doseDetail:doses.map((s,i)=>{const ps=ORDER.filter(k=>s.has(k));return`  Dosis ${i+1}: ${ps.length?ps.join(' + '):'(vacía)'}`;}).join('\n')||'  No aplica',
+    bf:buildDosesStrLong(),
+    otros:document.getElementById('fOtros')?.value||'',
+    notas:document.getElementById('fNotas').value||'',
+    ha:document.getElementById('fHa').value||'?',
+    pts:pts.map(p=>({lat:p.lat,lng:p.lng})),
+    centro:pts.length?getCentroid():{lat:0,lng:0},
+  };
 }
 
-function shareWA(){
-  const {clave,idParcela,incompleta,missing,tec,prod,cult,variedad,siem,ciclo,riego,ha,nomen,bf,fqStr,doseDetail,otros,notas,centro,coords,fecha,geo}=repData;
-  const notaIA=incompleta?`\n\n⚠ *NOTA PARA IA:* clave incompleta. Solicitar: ${missing.join(', ')}.`:'';
-  const msg=`🌱 *BIOFÁBRICA – Registro de parcela*\n\n🏷 *ID Parcela:* \`${idParcela}\`\n🔑 *Clave trat.:* \`${clave}\`${incompleta?' _(incompleta)_':''}${notaIA}\n\n📅 ${fecha} | Técnico: ${tec}\n*Productor:* ${prod}\n\n📍 *Ubicación:* ${geo.municipio||'(verificar)'}, ${geo.estado||'(verificar)'}\n*Centro:* ${pts.length?centro.lat.toFixed(6)+', '+centro.lng.toFixed(6):'No dibujado'}\n*Polígono (${pts.length} pts):*\n${coords}\n\n🌾 *Cultivo:* ${cult}${variedad?' ('+variedad+')':''}${ciclo?' | Ciclo: '+ciclo:''}\n*Siembra:* ${siem||'N/D'} | *Riego:* ${riego} | *Sup.:* ${ha} ha\n\n🧪 *Tratamiento:* ${nomen}\n*FQ:* ${fqStr}${biofOn&&bf?'\n*BioF:*\n'+doseDetail:''}${otros?'\n*Otros:* '+otros:''}${notas?'\n\n📝 '+notas:''}`;
-  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+function validateTreatment(){
+  if(pts.length<3){alert('Dibuja el polígono del tratamiento antes de continuar (mínimo 3 puntos).');return false;}
+  if(!document.getElementById('fProd').value){alert('Falta el nombre del productor.');return false;}
+  if(!document.getElementById('fCult').value){alert('Falta seleccionar el cultivo.');return false;}
+  if(!document.getElementById('fFQ').value){alert('Falta indicar el % de fertilización química.');return false;}
+  return true;
 }
 
-function downloadExcel(){
-  const {clave,idParcela,incompleta,missing,tec,prod,cult,variedad,siem,ciclo,riego,ha,nomen,fqStr,doseDetail,otros,notas,centro,fecha,geo,tipo}=repData;
-  const rows=[
-    ['BIOFÁBRICA — REGISTRO DE PARCELA'],
-    [],
-    ['ID PARCELA (agrupador)',idParcela],
-    ['CLAVE TRATAMIENTO',clave],
-    ['Estado clave',incompleta?'INCOMPLETA — completar: '+missing.join(', '):'Completa'],
-    [],
-    ['Fecha registro',fecha],['Técnico',tec],['Productor',prod],
-    [],
-    ['UBICACIÓN'],
-    ['Municipio',geo.municipio||'(completar)'],['Estado',geo.estado||'(completar)'],
-    ['Centro lat',pts.length?centro.lat.toFixed(6):''],
-    ['Centro lng',pts.length?centro.lng.toFixed(6):''],
-    ['Núm. puntos polígono',pts.length],
-    ...pts.map((p,i)=>['Punto '+(i+1),`${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`]),
-    [],
-    ['CAMPO'],
-    ['Cultivo',cult],['Variedad',variedad||''],['Ciclo',ciclo||''],
-    ['Fecha siembra',siem||''],['Tipo de riego',riego],['Superficie (ha)',ha],
-    [],
-    ['TRATAMIENTO'],
-    ['Tipo',tipo==='testigo'?'Testigo':'Tratamiento'],
-    ['Nomenclatura borrador',nomen],
-    ['Fertilización química',fqStr],
-    ['Biofertilizantes',biofOn?doseDetail:'No aplica'],
-    ['Otros insumos',otros||''],
-    [],
-    ['NOTAS',notas||''],
-    ...(incompleta?[['⚠ NOTA BD','Clave incompleta. Completar: '+missing.join(', ')]]:[]),
-  ];
-  const wb=XLSX.utils.book_new();
-  const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[{wch:28},{wch:55}];
-  XLSX.utils.book_append_sheet(wb,ws,'Parcela');
-  XLSX.writeFile(wb,`BF_${clave}_${fecha.replace(/ /g,'-')}.xlsx`);
+// ═══════════ REGISTER ANOTHER ═══════════
+function registrarOtro(){
+  if(!validateTreatment())return;
+  const t=captureTreatment();
+  treatments.push(t);
+
+  // lock field data after first
+  if(!fieldLocked){lockFieldData();}
+
+  // freeze current polygon on map as a registered (green) polygon
+  freezePolygonOnMap(t);
+
+  renderTreatList();
+  updateSessionBar();
+
+  // reset only treatment + polygon
+  softResetForNextTreatment();
 }
 
-function resetAll(){
-  clearAll();
-  ['fTec','fProd','fSiem','fHa','fFQOtro','fOtros','fNotas','fVariedad','coordInput','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  ['fCult','fRiego','fFQ','fCiclo'].forEach(id=>document.getElementById(id).value='');
-  ['cultivoOtroWrap','variedadWrap','fFQOtroWrap','cicloOtroWrap','geoManualWrap'].forEach(id=>document.getElementById(id).classList.add('hidden'));
-  setGeoStatus('loading','Obteniendo municipio y estado…');
+function lockFieldData(){
+  fieldLocked=true;
+  ['fProd','fCult','fSiem','fVariedad','fCiclo','fRiego','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true;});
+  document.getElementById('lockCampo').classList.remove('hidden');
+  document.getElementById('sessionBar').style.display='flex';
+}
+
+function freezePolygonOnMap(t){
+  if(polygon){map.removeLayer(polygon);polygon=null;}
+  const pg=L.polygon(t.pts.map(p=>[p.lat,p.lng]),{color:'#4caf50',weight:2,fillColor:'#4caf50',fillOpacity:0.25}).addTo(map);
+  // label at centroid
+  const lbl=L.marker([t.centro.lat,t.centro.lng],{icon:L.divIcon({className:'',iconSize:[80,18],iconAnchor:[40,9],html:`<div style="background:rgba(15,42,15,0.85);border:1px solid #4caf50;border-radius:4px;color:#a5d6a7;font-size:9px;font-weight:700;text-align:center;padding:1px 2px;white-space:nowrap;overflow:hidden;">T${treatments.length}</div>`})}).addTo(map);
+  sessionPolygons.push(pg,lbl);
+}
+
+function softResetForNextTreatment(){
+  // clear polygon drawing
+  pts=[];mkrs.forEach(m=>map.removeLayer(m));mkrs=[];
+  if(polyline){map.removeLayer(polyline);polyline=null;}
+  if(polygon){map.removeLayer(polygon);polygon=null;}
+  closed=false;
+  // clear only treatment fields
+  ['fFQOtro','fOtros','fNotas'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fFQ').value='';
+  document.getElementById('fFQOtroWrap').classList.add('hidden');
   setTipo('testigo');
   biofOn=false;doses=[];
   document.getElementById('togBioF').classList.remove('on');
   document.getElementById('biofSec').classList.add('hidden');
   document.getElementById('doseList').innerHTML='';
+  document.getElementById('fHa').value='';
+  // update treatment number
+  document.getElementById('tratNum').textContent='#'+(treatments.length+1);
+  // back to map draw
+  document.getElementById('formPanel').style.display='none';
+  document.querySelector('.map-wrap').style.height='240px';
+  document.getElementById('instrBanner').style.display='block';
+  document.getElementById('instrBanner').innerHTML='📍 Dibuja el polígono del <strong>tratamiento '+(treatments.length+1)+'</strong> de esta parcela';
+  setStep(1);
+  // keep map centered on the parcela
+  if(sessionPolygons.length){
+    const grp=L.featureGroup(sessionPolygons.filter(l=>l instanceof L.Polygon));
+    try{map.fitBounds(grp.getBounds().pad(0.5));}catch(e){}
+  }
+  updateAll();
+}
+
+function renderTreatList(){
+  const list=document.getElementById('treatList');
+  if(!treatments.length){list.innerHTML='';return;}
+  list.innerHTML='<div style="font-size:10px;color:#6a9a6a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;font-weight:600;">Tratamientos registrados ('+treatments.length+')</div>'+
+    treatments.map((t,i)=>`<div class="treat-item"><div class="treat-item-info"><b style="color:#7bc67e;">T${i+1}:</b> ${t.clave}${t.missing.length?' ⚠':''}</div><button class="treat-item-del" onclick="deleteTreatment(${i})">🗑</button></div>`).join('');
+}
+
+function deleteTreatment(i){
+  if(!confirm('¿Eliminar el tratamiento T'+(i+1)+'?'))return;
+  treatments.splice(i,1);
+  // rebuild map polygons
+  sessionPolygons.forEach(l=>map.removeLayer(l));sessionPolygons=[];
+  treatments.forEach((t,idx)=>{
+    const pg=L.polygon(t.pts.map(p=>[p.lat,p.lng]),{color:'#4caf50',weight:2,fillColor:'#4caf50',fillOpacity:0.25}).addTo(map);
+    const lbl=L.marker([t.centro.lat,t.centro.lng],{icon:L.divIcon({className:'',iconSize:[80,18],iconAnchor:[40,9],html:`<div style="background:rgba(15,42,15,0.85);border:1px solid #4caf50;border-radius:4px;color:#a5d6a7;font-size:9px;font-weight:700;text-align:center;padding:1px 2px;">T${idx+1}</div>`})}).addTo(map);
+    sessionPolygons.push(pg,lbl);
+  });
+  renderTreatList();updateSessionBar();
+  document.getElementById('tratNum').textContent='#'+(treatments.length+1);
+  if(treatments.length===0){
+    fieldLocked=false;
+    ['fProd','fCult','fSiem','fVariedad','fCiclo','fRiego','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+    document.getElementById('lockCampo').classList.add('hidden');
+    document.getElementById('sessionBar').style.display='none';
+  }
+}
+
+function updateSessionBar(){
+  document.getElementById('sessionId').textContent=buildIdParcela();
+  document.getElementById('sessionCount').textContent=treatments.length+(treatments.length===1?' tratamiento':' tratamientos');
+}
+
+// ═══════════ MAP SNAPSHOT ═══════════
+function generateMapSnapshot(callback){
+  // Build a canvas from visible sat tiles + all registered polygons
+  const size=map.getSize();
+  const canvas=document.createElement('canvas');
+  canvas.width=size.x;canvas.height=size.y;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#1a2e1a';ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // draw all tile images currently in the map panes
+  const tiles=document.querySelectorAll('#map img.leaflet-tile-loaded');
+  const mapRect=document.getElementById('map').getBoundingClientRect();
+  let pending=0,done=false;
+
+  function drawPolysAndFinish(){
+    // draw registered polygons
+    const allPolys=treatments.map(t=>t.pts);
+    allPolys.forEach((poly,idx)=>{
+      ctx.beginPath();
+      poly.forEach((pt,i)=>{
+        const p=map.latLngToContainerPoint([pt.lat,pt.lng]);
+        if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle='rgba(76,175,80,0.25)';ctx.fill();
+      ctx.strokeStyle='#4caf50';ctx.lineWidth=2;ctx.stroke();
+      // label
+      const c=treatments[idx].centro;
+      const cp=map.latLngToContainerPoint([c.lat,c.lng]);
+      ctx.fillStyle='rgba(15,42,15,0.85)';
+      ctx.fillRect(cp.x-14,cp.y-9,28,16);
+      ctx.strokeStyle='#4caf50';ctx.lineWidth=1;ctx.strokeRect(cp.x-14,cp.y-9,28,16);
+      ctx.fillStyle='#a5d6a7';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('T'+(idx+1),cp.x,cp.y);
+    });
+    mapSnapshotDataUrl=canvas.toDataURL('image/png');
+    document.getElementById('mapSnapshot').src=mapSnapshotDataUrl;
+    if(callback)callback();
+  }
+
+  tiles.forEach(img=>{
+    try{
+      const r=img.getBoundingClientRect();
+      const x=r.left-mapRect.left,y=r.top-mapRect.top;
+      ctx.drawImage(img,x,y,r.width,r.height);
+    }catch(e){}
+  });
+  // tiles are already loaded (crossOrigin), draw synchronously
+  drawPolysAndFinish();
+}
+
+// ═══════════ GENERATE REPORT ═══════════
+let repMeta={};
+function genReport(){
+  // if current form has a polygon in progress, register it as the final treatment
+  // (WITHOUT soft-reset, so we don't bounce back to the draw screen and the
+  //  last polygon stays frozen on the map for the snapshot)
+  const hasPolyInProgress=pts.length>=3;
+  const hasFQ=!!document.getElementById('fFQ').value;
+  if(hasPolyInProgress){
+    if(!validateTreatment())return; // stop if the in-progress treatment is invalid
+    const t=captureTreatment();treatments.push(t);
+    if(!fieldLocked)lockFieldData();
+    freezePolygonOnMap(t);
+    renderTreatList();updateSessionBar();
+    // clear only the in-progress drawing layers (marker dots / yellow line),
+    // but keep the frozen green polygon and do NOT return to draw screen
+    mkrs.forEach(m=>map.removeLayer(m));mkrs=[];
+    if(polyline){map.removeLayer(polyline);polyline=null;}
+    pts=[];closed=false;
+  } else if(hasFQ && !treatments.length){
+    // user filled treatment fields but never drew a polygon
+    alert('Dibuja el polígono del tratamiento antes de generar el reporte.');
+    return;
+  }
+  if(!treatments.length){alert('Registra al menos un tratamiento antes de generar el reporte.');return;}
+
+  // fit map to all polygons for the snapshot
+  const polyLayers=sessionPolygons.filter(l=>l instanceof L.Polygon);
+  let boundsChanged=false;
+  if(polyLayers.length){try{
+    const b=L.featureGroup(polyLayers).getBounds().pad(0.3);
+    boundsChanged=true;
+    map.fitBounds(b);
+  }catch(e){}}
+
+  // gather field data
+  const geo=getMunEst();
+  const cultV=document.getElementById('fCult').value;
+  const cultLabel={'CAÑA':'Caña de azúcar','MAIZ':'Maíz','TRIGO':'Trigo','ARROZ':'Arroz','PAPA':'Papa','FRIJOL':'Frijol'};
+  const cult=cultV==='Otro'?(document.getElementById('fCultivoOtro').value||'Otro'):(cultLabel[cultV]||cultV||'(sin cultivo)');
+  const cicloV=document.getElementById('fCiclo').value;
+  const ciclo=cicloV==='Otro'?(document.getElementById('fCicloOtro').value||'Otro'):cicloV||'';
+  repMeta={
+    idParcela:buildIdParcela(),
+    tec:document.getElementById('fTec').value||'(sin nombre)',
+    prod:document.getElementById('fProd').value||'(sin nombre)',
+    cult,variedad:document.getElementById('fVariedad').value||'',
+    ciclo,siem:document.getElementById('fSiem').value||'',
+    riego:document.getElementById('fRiego').value||'No especificado',
+    geo,fecha:new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}),
+  };
+
+  // Wait until the satellite tiles for the (possibly new) view have finished
+  // loading before taking the snapshot, otherwise tiles come out blank.
+  function doSnapshot(){
+    generateMapSnapshot(()=>{
+      buildReportText();
+      document.getElementById('resultSec').style.display='flex';
+      document.getElementById('resultSec').scrollIntoView({behavior:'smooth'});
+      setStep(4);
+    });
+  }
+
+  // Give the map a moment to trigger tile loads, then wait for 'load' event
+  let snapped=false;
+  const fireOnce=()=>{if(snapped)return;snapped=true;doSnapshot();};
+  satLayer.once('load',fireOnce);
+  // fallback in case 'load' doesn't fire (tiles already cached): force after delay
+  setTimeout(fireOnce,1500);
+  // nudge the map so tile loading kicks off even if bounds didn't change much
+  setTimeout(()=>{map.invalidateSize();},100);
+}
+
+function buildReportText(){
+  const m=repMeta;
+  const anyIncomplete=treatments.some(t=>t.missing.length);
+  let txt=
+`🌱 BIOFÁBRICA — REGISTRO DE PARCELA
+═══════════════════════
+🏷 ID PARCELA: ${m.idParcela}
+📅 ${m.fecha} | Técnico: ${m.tec}
+Total tratamientos: ${treatments.length}
+${anyIncomplete?'⚠ NOTA PARA IA: Hay claves incompletas. Solicitar los datos faltantes al capturar.\n':''}═══════════════════════
+PRODUCTOR: ${m.prod}
+UBICACIÓN: ${m.geo.municipio||'(completar)'}, ${m.geo.estado||'(completar)'}
+CULTIVO: ${m.cult}${m.variedad?' ('+m.variedad+')':''}${m.ciclo?' | Ciclo: '+m.ciclo:''}
+SIEMBRA: ${m.siem||'No indicada'} | RIEGO: ${m.riego}
+═══════════════════════
+`;
+
+  treatments.forEach((t,i)=>{
+    const coords=t.pts.map((p,j)=>`    P${j+1}: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`).join('\n');
+    txt+=
+`
+━━━ TRATAMIENTO ${i+1} ━━━
+🔑 ${t.clave}${t.missing.length?' [INCOMPLETA: '+t.missing.join(', ')+']':''}
+Tipo: ${t.tipo==='testigo'?'Testigo':'Tratamiento'}
+Manejo: ${t.nomen}
+FQ: ${t.fqStr}${t.biofOn&&t.bf?'\nBiofertilizantes:\n'+t.doseDetail:''}${t.otros?'\nOtros insumos: '+t.otros:''}
+Superficie: ${t.ha} ha
+Centro: ${t.centro.lat.toFixed(6)}, ${t.centro.lng.toFixed(6)}
+Polígono (${t.pts.length} pts):
+${coords}${t.notas?'\nNotas: '+t.notas:''}
+`;
+  });
+  txt+=`\n═══════════════════════\n📎 Se adjunta imagen del mapa con los ${treatments.length} polígonos.`;
+  document.getElementById('resultBox').textContent=txt;
+}
+
+// ═══════════ SHARE ═══════════
+function shareWA(){
+  const m=repMeta;
+  const anyIncomplete=treatments.some(t=>t.missing.length);
+  const gmapsLink=treatments.length?`https://www.google.com/maps?q=${treatments[0].centro.lat.toFixed(6)},${treatments[0].centro.lng.toFixed(6)}`:'';
+  let msg=`🌱 *BIOFÁBRICA – Registro de parcela*\n\n🏷 *ID Parcela:* \`${m.idParcela}\`\n📅 ${m.fecha} | Técnico: ${m.tec}\n*Tratamientos:* ${treatments.length}\n`;
+  if(anyIncomplete)msg+=`\n⚠ *NOTA IA:* Hay claves incompletas, solicitar datos faltantes.\n`;
+  msg+=`\n*Productor:* ${m.prod}\n📍 ${m.geo.municipio||'(verificar)'}, ${m.geo.estado||'(verificar)'}\n*Cultivo:* ${m.cult}${m.variedad?' ('+m.variedad+')':''}${m.ciclo?' | '+m.ciclo:''}\n*Siembra:* ${m.siem||'N/D'} | *Riego:* ${m.riego}\n`;
+  if(gmapsLink)msg+=`\n🗺 Ubicación: ${gmapsLink}\n`;
+  treatments.forEach((t,i)=>{
+    const coords=t.pts.map((p,j)=>`  P${j+1}: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`).join('\n');
+    msg+=`\n━━━ *T${i+1}* ━━━\n🔑 \`${t.clave}\`${t.missing.length?' _(incompleta)_':''}\n${t.nomen}\n*FQ:* ${t.fqStr}${t.biofOn&&t.bf?'\n'+t.doseDetail:''}${t.otros?'\n*Otros:* '+t.otros:''}\n*Sup:* ${t.ha} ha\n*Polígono:*\n${coords}${t.notas?'\n📝 '+t.notas:''}\n`;
+  });
+  msg+=`\n📎 _Recuerda adjuntar la imagen del mapa (botón "Descargar imagen")._`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+function downloadMapImg(){
+  if(!mapSnapshotDataUrl){alert('Genera el reporte primero.');return;}
+  const a=document.createElement('a');a.href=mapSnapshotDataUrl;a.download=`Mapa_${repMeta.idParcela}.png`;a.click();
+}
+
+function downloadExcel(){
+  const m=repMeta;
+  const header=['Clave tratamiento','ID Parcela','Estado clave','Tipo','Nomenclatura','FQ','Biofertilizantes','Otros insumos','Superficie (ha)','Centro lat','Centro lng','Núm puntos','Polígono (coordenadas)','Notas'];
+  const rows=[header];
+  treatments.forEach(t=>{
+    const polyStr=t.pts.map((p,j)=>`P${j+1}:${p.lat.toFixed(6)},${p.lng.toFixed(6)}`).join(' | ');
+    rows.push([
+      t.clave,m.idParcela,t.missing.length?'INCOMPLETA: '+t.missing.join(', '):'Completa',
+      t.tipo==='testigo'?'Testigo':'Tratamiento',t.nomen,t.fqStr,
+      t.biofOn?t.doseDetail.replace(/\n/g,' ; ').trim():'No aplica',
+      t.otros||'',t.ha,t.centro.lat.toFixed(6),t.centro.lng.toFixed(6),t.pts.length,polyStr,t.notas||''
+    ]);
+  });
+  // field data sheet
+  const fieldRows=[
+    ['DATOS DE LA PARCELA'],[],
+    ['ID Parcela',m.idParcela],['Fecha registro',m.fecha],['Técnico',m.tec],
+    ['Productor',m.prod],['Municipio',m.geo.municipio||'(completar)'],['Estado',m.geo.estado||'(completar)'],
+    ['Cultivo',m.cult],['Variedad',m.variedad||''],['Ciclo',m.ciclo||''],
+    ['Fecha siembra',m.siem||''],['Riego',m.riego],['Total tratamientos',treatments.length],
+  ];
+  const wb=XLSX.utils.book_new();
+  const wsField=XLSX.utils.aoa_to_sheet(fieldRows);wsField['!cols']=[{wch:22},{wch:45}];
+  XLSX.utils.book_append_sheet(wb,wsField,'Parcela');
+  const wsTreat=XLSX.utils.aoa_to_sheet(rows);
+  wsTreat['!cols']=[{wch:38},{wch:22},{wch:22},{wch:12},{wch:30},{wch:12},{wch:30},{wch:20},{wch:12},{wch:12},{wch:12},{wch:10},{wch:60},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,wsTreat,'Tratamientos');
+  XLSX.writeFile(wb,`BF_${m.idParcela}_${m.fecha.replace(/ /g,'-')}.xlsx`);
+}
+
+// ═══════════ FULL RESET ═══════════
+function resetSession(){
+  if(treatments.length&&!confirm('¿Limpiar todo y empezar una parcela nueva? Se perderán los tratamientos no exportados.'))return;
+  treatments=[];fieldLocked=false;
+  sessionPolygons.forEach(l=>map.removeLayer(l));sessionPolygons=[];
+  clearDraw();
+  ['fTec','fProd','fSiem','fHa','fFQOtro','fOtros','fNotas','fVariedad','coordInput','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.disabled=false;}});
+  ['fCult','fRiego','fFQ','fCiclo'].forEach(id=>{const el=document.getElementById(id);el.value='';el.disabled=false;});
+  ['cultivoOtroWrap','variedadWrap','fFQOtroWrap','cicloOtroWrap','geoManualWrap'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('lockCampo').classList.add('hidden');
+  document.getElementById('sessionBar').style.display='none';
+  document.getElementById('tratNum').textContent='#1';
+  geoMunicipio='';geoEstado='';geoOk=false;
+  setGeoStatus('loading','Obteniendo municipio y estado…');
+  setTipo('testigo');biofOn=false;doses=[];
+  document.getElementById('togBioF').classList.remove('on');
+  document.getElementById('biofSec').classList.add('hidden');
+  document.getElementById('doseList').innerHTML='';
+  document.getElementById('treatList').innerHTML='';
   document.getElementById('resultSec').style.display='none';
+  document.getElementById('instrBanner').innerHTML='📍 Pega un link de Google Maps abajo, toca <strong>"Mi ubicación"</strong>, o navega al mapa y toca cada esquina del campo';
   updateAll();
 }
 
