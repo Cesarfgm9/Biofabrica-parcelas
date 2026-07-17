@@ -37,7 +37,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .mbt.primary{background:#2d5a2d;border-color:#4caf50;color:#7bc67e;}
 .mbt:disabled{opacity:0.3;cursor:not-allowed;}
 .mbt:active{opacity:0.7;}
-.coord-bar{background:#152515;border-top:1px solid #1e321e;border-bottom:1px solid #1e321e;padding:8px 10px;display:flex;gap:6px;flex-shrink:0;}
+.coord-bar{background:#152515;border-top:1px solid #1e321e;border-bottom:1px solid #1e321e;padding:8px 10px;display:flex;flex-direction:column;gap:5px;flex-shrink:0;}
+.coord-row{display:flex;gap:6px;}
+.coord-status{font-size:10px;font-weight:600;display:none;line-height:1.3;}
+.coord-help{font-size:9px;color:#5a7a5a;line-height:1.5;}
+.coord-help b{color:#7a9e7a;}
 .coord-input{flex:1;background:#1a2e1a;border:1px solid #2d4a2d;border-radius:8px;color:#e8f0e8;font-size:12px;padding:8px 10px;outline:none;font-family:inherit;}
 .coord-input:focus{border-color:#4caf50;}
 .coord-input::placeholder{color:#4a6a4a;}
@@ -142,7 +146,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <div class="map-wrap">
   <div id="map"></div>
-  <div class="ov instr-banner" id="instrBanner">📍 Pega un link de Google Maps abajo, toca <strong>"Mi ubicación"</strong>, o navega al mapa y toca cada esquina del campo</div>
+  <div class="ov instr-banner" id="instrBanner">📍 Toca <strong>"Mi ubicación"</strong>, escribe las coordenadas abajo, o navega al mapa y toca cada esquina del campo</div>
   <div class="ov pt-counter" id="ptCounter"><span id="ptNum">0</span> puntos</div>
   <button class="ov locate-btn" id="locBtn" onclick="locateMe()">🎯 Mi ubicación</button>
   <div class="ov undo-bar" id="undoBar">
@@ -153,8 +157,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <div class="coord-bar">
-  <input class="coord-input" id="coordInput" type="text" placeholder="Pega coordenadas (20.3981, -101.1222) o link de Google Maps…">
-  <button class="coord-go" onclick="goToCoord()">Ir →</button>
+  <div class="coord-row">
+    <input class="coord-input" id="coordInput" type="text" placeholder="Coordenadas o link largo de Google Maps…">
+    <button class="coord-go" onclick="goToCoord()">Ir →</button>
+  </div>
+  <div class="coord-status" id="coordStatus"></div>
+  <div class="coord-help">
+    Acepta: <b>decimal</b> 18.745042, -99.244194 &nbsp;·&nbsp; <b>DMS</b> 18°44'42.2"N 99°14'39.1"W &nbsp;·&nbsp; <b>UTM</b> 14Q 473000 2072300 &nbsp;·&nbsp; <b>link largo de Google Maps</b>
+  </div>
 </div>
 
 <div class="panel" id="formPanel">
@@ -264,6 +274,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="toggle" id="togBioF" onclick="toggleBioF()"></div>
       </div>
       <div id="biofSec" class="hidden">
+        <div class="fg" style="margin-bottom:12px;">
+          <label>📅 Fecha de aplicación de biofertilizantes (1a dosis)</label>
+          <input type="date" id="fFechaBiof">
+        </div>
         <div class="dose-list" id="doseList"></div>
         <button class="add-dose-btn" onclick="addDose()">+ Agregar otra dosis</button>
       </div>
@@ -422,18 +436,131 @@ function getMunEst(){if(geoOk)return{municipio:geoMunicipio,estado:geoEstado};re
 // ═══════════ COORD INPUT ═══════════
 function goToCoord(){
   const val=document.getElementById('coordInput').value.trim();
+  if(!val)return;
   const loc=parseLocation(val);
-  if(loc)map.setView([loc.lat,loc.lng],17);
-  else alert('No se reconoció la ubicación. Usa coordenadas (20.3981, -101.1222) o un link de Google Maps.');
+  if(loc){
+    map.setView([loc.lat,loc.lng],17);
+    setCoordStatus('ok',`${loc.fmt}: ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`);
+    document.getElementById('instrBanner').style.display='none';
+  } else {
+    setCoordStatus('warn','No se reconoció la ubicación. Formatos válidos abajo.');
+  }
 }
 document.getElementById('coordInput').addEventListener('keydown',e=>{if(e.key==='Enter')goToCoord();});
+document.getElementById('coordInput').addEventListener('input',function(){
+  const v=this.value.trim();
+  if(!v){setCoordStatus('','');this.style.borderColor='#2d4a2d';return;}
+  const loc=parseLocation(v);
+  this.style.borderColor=loc?'#4caf50':'#2d4a2d';
+  if(loc)setCoordStatus('ok',`${loc.fmt} reconocido: ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`);
+  else setCoordStatus('','');
+});
+function setCoordStatus(type,msg){
+  const el=document.getElementById('coordStatus');
+  if(!msg){el.style.display='none';return;}
+  el.style.display='block';
+  el.textContent=msg;
+  el.style.color=type==='ok'?'#7bc67e':'#f9a825';
+}
+
+// ── UTM (WGS84) → geográficas. Inversa de Mercator Transversa.
+function utmToLatLng(zone,easting,northing,northern){
+  const a=6378137.0,f=1/298.257223563,k0=0.9996;
+  const e2=f*(2-f), ep2=e2/(1-e2);
+  const e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  const x=easting-500000.0;
+  let y=northing; if(!northern)y-=10000000.0;
+  const M=y/k0;
+  const mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2*e2*e2/256));
+  const phi1=mu
+    +(3*e1/2-27*Math.pow(e1,3)/32)*Math.sin(2*mu)
+    +(21*e1*e1/16-55*Math.pow(e1,4)/32)*Math.sin(4*mu)
+    +(151*Math.pow(e1,3)/96)*Math.sin(6*mu)
+    +(1097*Math.pow(e1,4)/512)*Math.sin(8*mu);
+  const C1=ep2*Math.pow(Math.cos(phi1),2);
+  const T1=Math.pow(Math.tan(phi1),2);
+  const N1=a/Math.sqrt(1-e2*Math.pow(Math.sin(phi1),2));
+  const R1=a*(1-e2)/Math.pow(1-e2*Math.pow(Math.sin(phi1),2),1.5);
+  const D=x/(N1*k0);
+  const lat=phi1-(N1*Math.tan(phi1)/R1)*(D*D/2
+    -(5+3*T1+10*C1-4*C1*C1-9*ep2)*Math.pow(D,4)/24
+    +(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*Math.pow(D,6)/720);
+  const lon0=((zone-1)*6-180+3)*Math.PI/180;
+  const lon=lon0+(D-(1+2*T1+C1)*Math.pow(D,3)/6
+    +(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*Math.pow(D,5)/120)/Math.cos(phi1);
+  return{lat:lat*180/Math.PI,lng:lon*180/Math.PI};
+}
+
+function dmsToDec(g,m,s,hemi){
+  let d=Math.abs(g)+(m||0)/60+(s||0)/3600;
+  if(g<0)d=-d;
+  if(hemi){const h=hemi.toUpperCase();if(h==='S'||h==='O'||h==='W')d=-Math.abs(d);else d=Math.abs(d);}
+  return d;
+}
+
 function parseLocation(val){
-  let m=val.match(/@(-?\d+\.?\d+),(-?\d+\.?\d+)/);if(m)return{lat:parseFloat(m[1]),lng:parseFloat(m[2])};
-  m=val.match(/[?&]q=(-?\d+\.?\d+),(-?\d+\.?\d+)/);if(m)return{lat:parseFloat(m[1]),lng:parseFloat(m[2])};
-  m=val.match(/ll=(-?\d+\.?\d+),(-?\d+\.?\d+)/);if(m)return{lat:parseFloat(m[1]),lng:parseFloat(m[2])};
-  m=val.match(/maps\/place\/[^/]+\/@(-?\d+\.?\d+),(-?\d+\.?\d+)/);if(m)return{lat:parseFloat(m[1]),lng:parseFloat(m[2])};
-  m=val.match(/^(-?\d{1,3}\.?\d*)[,\s]+(-?\d{1,3}\.?\d*)$/);
-  if(m){const lat=parseFloat(m[1]),lng=parseFloat(m[2]);if(lat>=-90&&lat<=90&&lng>=-180&&lng<=180)return{lat,lng};}
+  val=val.trim();
+  const ok=(lat,lng,fmt)=>(lat>=-90&&lat<=90&&lng>=-180&&lng<=180)?{lat,lng,fmt}:null;
+
+  // ── 1. Link largo de Google Maps (contiene las coordenadas en el propio link)
+  let m=val.match(/maps\/place\/[^/]+\/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+  if(m)return ok(parseFloat(m[1]),parseFloat(m[2]),'Link Maps');
+  m=val.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+  if(m)return ok(parseFloat(m[1]),parseFloat(m[2]),'Link Maps');
+  m=val.match(/[?&]q=(-?\d+\.?\d*),\s*(-?\d+\.?\d*)/);
+  if(m)return ok(parseFloat(m[1]),parseFloat(m[2]),'Link Maps');
+  m=val.match(/[?&]ll=(-?\d+\.?\d*),\s*(-?\d+\.?\d*)/);
+  if(m)return ok(parseFloat(m[1]),parseFloat(m[2]),'Link Maps');
+  // link corto goo.gl: no se puede resolver desde el navegador
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(val)){
+    setCoordStatus('warn','Ese es un link corto y no se puede leer. Pide el link largo o las coordenadas.');
+    return null;
+  }
+
+  // ── 2. UTM:  "14Q 480000 2072000"  |  "14 480000E 2072000N"  |  "14Q 480000mE 2072000mN"
+  m=val.match(/^(\d{1,2})\s*([C-HJ-NP-X])?\s*[,;\s]\s*(\d{4,7}(?:\.\d+)?)\s*(?:m)?\s*E?\s*[,;\s]\s*(\d{1,8}(?:\.\d+)?)\s*(?:m)?\s*N?$/i);
+  if(m){
+    const zone=parseInt(m[1],10);
+    const band=m[2]?m[2].toUpperCase():null;
+    const E=parseFloat(m[3]), N=parseFloat(m[4]);
+    if(zone>=1&&zone<=60){
+      // banda C-M = hemisferio sur, N-X = norte. Sin banda se asume norte (México).
+      const northern=band?(band>='N'):true;
+      const r=utmToLatLng(zone,E,N,northern);
+      return ok(r.lat,r.lng,'UTM zona '+zone+(band||''));
+    }
+  }
+
+  // ── 3. DMS:  18°44'42.2"N 99°14'39.1"W   |   18 44 42.2 N, 99 14 39.1 W
+  const DMS=/(-?\d{1,3})\s*[°d:\s]\s*(\d{1,2})\s*['´’m:\s]\s*([\d.]+)?\s*["”s]?\s*([NSEWO])?/gi;
+  let parts=[],mm;
+  DMS.lastIndex=0;
+  while((mm=DMS.exec(val))!==null){
+    parts.push({g:parseFloat(mm[1]),m:parseFloat(mm[2]||0),s:parseFloat(mm[3]||0),h:mm[4]||null});
+    if(parts.length===2)break;
+  }
+  if(parts.length===2){
+    let A=dmsToDec(parts[0].g,parts[0].m,parts[0].s,parts[0].h);
+    let B=dmsToDec(parts[1].g,parts[1].m,parts[1].s,parts[1].h);
+    let lat,lng;
+    const hA=parts[0].h?parts[0].h.toUpperCase():null;
+    // si la primera trae E/W/O, viene invertido (lng primero)
+    if(hA==='E'||hA==='W'||hA==='O'){lat=B;lng=A;} else {lat=A;lng=B;}
+    const r=ok(lat,lng,'DMS');
+    if(r)return r;
+  }
+
+  // ── 4. Decimal:  "20.3981, -101.1222"  |  "20.3981 -101.1222"
+  m=val.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if(m)return ok(parseFloat(m[1]),parseFloat(m[2]),'Decimal');
+
+  // ── 5. Decimal con sufijo:  "20.3981 N, 101.1222 W"
+  m=val.match(/^(\d{1,3}(?:\.\d+)?)\s*([NS])\s*[,;\s]\s*(\d{1,3}(?:\.\d+)?)\s*([EWO])$/i);
+  if(m){
+    let lat=parseFloat(m[1]); if(m[2].toUpperCase()==='S')lat=-lat;
+    let lng=parseFloat(m[3]); const h=m[4].toUpperCase(); if(h==='W'||h==='O')lng=-lng;
+    return ok(lat,lng,'Decimal');
+  }
   return null;
 }
 function locateMe(){
@@ -511,6 +638,8 @@ function captureTreatment(){
   return{
     clave,idParcela,missing:[...missing],
     tipo,
+    productor:document.getElementById('fProd').value||'(sin nombre)',
+    fechaBiof:biofOn?(document.getElementById('fFechaBiof').value||''):'',
     fqStr:fqVal?`${fqVal}% FQ`:'No especificado',
     nomen:document.getElementById('nomenText').textContent,
     biofOn,
@@ -573,7 +702,7 @@ function softResetForNextTreatment(){
   if(polygon){map.removeLayer(polygon);polygon=null;}
   closed=false;
   // clear only treatment fields
-  ['fFQOtro','fOtros','fNotas'].forEach(id=>document.getElementById(id).value='');
+  ['fFQOtro','fOtros','fNotas','fFechaBiof'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fFQ').value='';
   document.getElementById('fFQOtroWrap').classList.add('hidden');
   setTipo('testigo');
@@ -779,7 +908,7 @@ SIEMBRA: ${m.siem||'No indicada'} | RIEGO: ${m.riego}
 🔑 ${t.clave}${t.missing.length?' [INCOMPLETA: '+t.missing.join(', ')+']':''}
 Tipo: ${t.tipo==='testigo'?'Testigo':'Tratamiento'}
 Manejo: ${t.nomen}
-FQ: ${t.fqStr}${t.biofOn&&t.bf?'\nBiofertilizantes:\n'+t.doseDetail:''}${t.otros?'\nOtros insumos: '+t.otros:''}
+FQ: ${t.fqStr}${t.biofOn&&t.bf?'\nBiofertilizantes:\n'+t.doseDetail:''}${t.fechaBiof?'\nFecha aplicación biofertilizantes: '+t.fechaBiof:''}${t.otros?'\nOtros insumos: '+t.otros:''}
 Superficie: ${t.ha} ha
 Centro: ${t.centro.lat.toFixed(6)}, ${t.centro.lng.toFixed(6)}
 Polígono (${t.pts.length} pts):
@@ -801,7 +930,7 @@ function shareWA(){
   if(gmapsLink)msg+=`\n🗺 Ubicación: ${gmapsLink}\n`;
   treatments.forEach((t,i)=>{
     const coords=t.pts.map((p,j)=>`  P${j+1}: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`).join('\n');
-    msg+=`\n━━━ *T${i+1}* ━━━\n🔑 \`${t.clave}\`${t.missing.length?' _(incompleta)_':''}\n${t.nomen}\n*FQ:* ${t.fqStr}${t.biofOn&&t.bf?'\n'+t.doseDetail:''}${t.otros?'\n*Otros:* '+t.otros:''}\n*Sup:* ${t.ha} ha\n*Polígono:*\n${coords}${t.notas?'\n📝 '+t.notas:''}\n`;
+    msg+=`\n━━━ *T${i+1}* ━━━\n🔑 \`${t.clave}\`${t.missing.length?' _(incompleta)_':''}\n${t.nomen}\n*FQ:* ${t.fqStr}${t.biofOn&&t.bf?'\n'+t.doseDetail:''}${t.fechaBiof?'\n*Aplicación BioF:* '+t.fechaBiof:''}${t.otros?'\n*Otros:* '+t.otros:''}\n*Sup:* ${t.ha} ha\n*Polígono:*\n${coords}${t.notas?'\n📝 '+t.notas:''}\n`;
   });
   msg+=`\n📎 _Recuerda adjuntar la imagen del mapa (botón "Descargar imagen")._`;
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
@@ -814,31 +943,71 @@ function downloadMapImg(){
 
 function downloadExcel(){
   const m=repMeta;
-  const header=['Clave tratamiento','ID Parcela','Estado clave','Tipo','Nomenclatura','FQ','Biofertilizantes','Otros insumos','Superficie (ha)','Centro lat','Centro lng','Núm puntos','Polígono (coordenadas)','Notas'];
+  const num=v=>{const n=parseFloat(v);return isNaN(n)?'':n;};
+
+  // A-J: datos de parcela (se fusionan verticalmente)
+  // K:   productor (NO se fusiona, puede cambiar entre tratamientos)
+  // L-Y: datos propios de cada tratamiento
+  const header=[
+    'ID Parcela','Técnico','Fecha de registro','Fecha de siembra/establecimiento',
+    'Municipio','Estado','Cultivo','Variedad','Ciclo','Riego',
+    'Productor','Clave tratamiento','Estado clave','Tipo','Nomenclatura','FQ',
+    'Biofertilizantes','Fecha aplicación biofertilizantes','Otros insumos',
+    'Superficie (ha)','Centro lat','Centro lng','Núm puntos','Polígono (coordenadas)','Notas'
+  ];
   const rows=[header];
-  treatments.forEach(t=>{
+
+  treatments.forEach((t,i)=>{
     const polyStr=t.pts.map((p,j)=>`P${j+1}:${p.lat.toFixed(6)},${p.lng.toFixed(6)}`).join(' | ');
+    // los datos de parcela solo se escriben en la primera fila; las demás quedan
+    // vacías porque las celdas se fusionan hacia abajo
+    const parcela = i===0
+      ? [m.idParcela,m.tec,m.fecha,m.siem||'',m.geo.municipio||'(completar)',
+         m.geo.estado||'(completar)',m.cult,m.variedad||'',m.ciclo||'',m.riego]
+      : ['','','','','','','','','',''];
     rows.push([
-      t.clave,m.idParcela,t.missing.length?'INCOMPLETA: '+t.missing.join(', '):'Completa',
-      t.tipo==='testigo'?'Testigo':'Tratamiento',t.nomen,t.fqStr,
+      ...parcela,
+      t.productor||m.prod,
+      t.clave,
+      t.missing.length?'INCOMPLETA: '+t.missing.join(', '):'Completa',
+      t.tipo==='testigo'?'Testigo':'Tratamiento',
+      t.nomen,
+      t.fqStr,
       t.biofOn?t.doseDetail.replace(/\n/g,' ; ').trim():'No aplica',
-      t.otros||'',t.ha,t.centro.lat.toFixed(6),t.centro.lng.toFixed(6),t.pts.length,polyStr,t.notas||''
+      t.fechaBiof||'',
+      t.otros||'',
+      num(t.ha),
+      num(t.centro.lat.toFixed(6)),
+      num(t.centro.lng.toFixed(6)),
+      t.pts.length,
+      polyStr,
+      t.notas||''
     ]);
   });
-  // field data sheet
-  const fieldRows=[
-    ['DATOS DE LA PARCELA'],[],
-    ['ID Parcela',m.idParcela],['Fecha registro',m.fecha],['Técnico',m.tec],
-    ['Productor',m.prod],['Municipio',m.geo.municipio||'(completar)'],['Estado',m.geo.estado||'(completar)'],
-    ['Cultivo',m.cult],['Variedad',m.variedad||''],['Ciclo',m.ciclo||''],
-    ['Fecha siembra',m.siem||''],['Riego',m.riego],['Total tratamientos',treatments.length],
+
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+
+  // Fusionar A2:J(n) — un solo valor de parcela para todos los tratamientos.
+  // Con un solo tratamiento no hay nada que fusionar.
+  if(treatments.length>1){
+    const last=treatments.length+1; // fila final (1-indexed, +1 por el encabezado)
+    ws['!merges']=[];
+    for(let c=0;c<=9;c++){
+      ws['!merges'].push({s:{r:1,c:c},e:{r:last-1,c:c}});
+    }
+  }
+
+  ws['!cols']=[
+    {wch:22},{wch:18},{wch:16},{wch:30},   // ID, Técnico, F.registro, F.siembra
+    {wch:20},{wch:16},{wch:16},{wch:14},{wch:16},{wch:12}, // Municipio…Riego
+    {wch:24},                              // Productor
+    {wch:46},{wch:22},{wch:12},{wch:30},{wch:12}, // Clave…FQ
+    {wch:30},{wch:26},{wch:20},            // BioF, Fecha BioF, Otros
+    {wch:14},{wch:13},{wch:13},{wch:10},{wch:60},{wch:30}
   ];
+
   const wb=XLSX.utils.book_new();
-  const wsField=XLSX.utils.aoa_to_sheet(fieldRows);wsField['!cols']=[{wch:22},{wch:45}];
-  XLSX.utils.book_append_sheet(wb,wsField,'Parcela');
-  const wsTreat=XLSX.utils.aoa_to_sheet(rows);
-  wsTreat['!cols']=[{wch:38},{wch:22},{wch:22},{wch:12},{wch:30},{wch:12},{wch:30},{wch:20},{wch:12},{wch:12},{wch:12},{wch:10},{wch:60},{wch:30}];
-  XLSX.utils.book_append_sheet(wb,wsTreat,'Tratamientos');
+  XLSX.utils.book_append_sheet(wb,ws,'Tratamientos');
   XLSX.writeFile(wb,`BF_${m.idParcela}_${m.fecha.replace(/ /g,'-')}.xlsx`);
 }
 
@@ -848,7 +1017,8 @@ function resetSession(){
   treatments=[];fieldLocked=false;
   sessionPolygons.forEach(l=>map.removeLayer(l));sessionPolygons=[];
   clearDraw();
-  ['fTec','fProd','fSiem','fHa','fFQOtro','fOtros','fNotas','fVariedad','coordInput','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.disabled=false;}});
+  ['fTec','fProd','fSiem','fHa','fFQOtro','fOtros','fNotas','fVariedad','coordInput','fMunicipio','fEstado','fCultivoOtro','fCicloOtro','fFechaBiof'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.disabled=false;}});
+  setCoordStatus('','');
   ['fCult','fRiego','fFQ','fCiclo'].forEach(id=>{const el=document.getElementById(id);el.value='';el.disabled=false;});
   ['cultivoOtroWrap','variedadWrap','fFQOtroWrap','cicloOtroWrap','geoManualWrap'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   document.getElementById('lockCampo').classList.add('hidden');
