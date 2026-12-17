@@ -24,7 +24,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .header-logo{font-size:22px;}
 .header-title{font-size:14px;font-weight:700;color:#7bc67e;}
 .header-sub{font-size:10px;color:#6a8e6a;margin-top:1px;}
-.install-btn{margin-left:auto;background:#2d5a2d;border:1px solid #4caf50;color:#c8e6c9;font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+.hdr-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.install-btn{background:#2d5a2d;border:1px solid #4caf50;color:#c8e6c9;font-size:11px;font-weight:700;padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;}
 /* SESSION BAR */
 .session-bar{background:#0f2818;border-bottom:1px solid #2d5a2d;padding:6px 14px;display:none;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;flex-wrap:wrap;}
 .session-info{font-size:11px;color:#7bc67e;}
@@ -107,6 +108,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .biof-btn.on{border-color:#4caf50;background:#1e3e1e;color:#c8e6c9;}
 .biof-btn .biof-initial{display:block;font-size:16px;font-weight:800;color:#4caf50;margin-bottom:2px;}
 .biof-btn.on .biof-initial{color:#7bc67e;}
+.ins-grid{display:flex;flex-wrap:wrap;gap:6px;}
+.ins-chip{padding:8px 10px;border-radius:16px;border:1px solid #2d4a2d;background:#0f1a0f;color:#9abe9a;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2;}
+.ins-chip.on{border-color:#4caf50;background:#1e3e1e;color:#e8f5e9;}
+.ins-chip.on::before{content:'✓ ';}
+.sync-chip{font-size:10px;font-weight:700;padding:4px 8px;border-radius:10px;white-space:nowrap;cursor:pointer;}
+.sync-chip.pend{background:#5a3d0a;color:#ffe0a0;border:1px solid #f9a825;}
+.sync-chip.ok{background:#2d5a2d;color:#c8e6c9;}
+.sync-box{border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.45;}
+.sync-box.pend{background:#3a2a0a;border:1px solid #f9a825;color:#ffe0a0;}
+.sync-box.ok{background:#152515;border:1px solid #4caf50;color:#c8e6c9;}
+.sync-box.off{background:#1a2e1a;border:1px solid #2d4a2d;color:#8aae8a;}
+.gps-btn{bottom:64px;left:50%;transform:translateX(-50%);background:#1565c0;border:1px solid #90caf9;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.map-wrap.compact .gps-btn,.map-wrap.tall .gps-btn{display:none;}
+.btn-redraw{width:100%;margin-bottom:10px;padding:11px;border-radius:10px;border:1px solid #f9a825;background:#3a2a0a;color:#ffe0a0;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-danger{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid #a04040;background:transparent;color:#ef9a9a;font-size:12px;font-weight:600;cursor:pointer;}
 .add-dose-btn{width:100%;padding:9px;border-radius:8px;border:1px dashed #3a5a3a;background:transparent;color:#5a8a5a;font-size:12px;font-weight:600;cursor:pointer;text-align:center;}
 .campo-summary{background:#152515;border:1px solid #2d4a2d;border-radius:8px;padding:9px 11px;font-size:12px;color:#a5c6a5;line-height:1.5;margin-bottom:10px;}
 .campo-summary a{color:#7bc67e;font-weight:700;cursor:pointer;text-decoration:underline;}
@@ -177,9 +193,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="header-logo">🌱</div>
   <div>
     <div class="header-title">Biofábrica — Registrar parcela</div>
-    <div class="header-sub" id="headerSub">Versión 2 · dic-2026</div>
+    <div class="header-sub" id="headerSub">Versión 2.4 · dic-2026</div>
   </div>
-  <button class="install-btn hidden" id="installBtn" onclick="installApp()">📲 Instalar</button>
+  <div class="hdr-right">
+    <div class="sync-chip hidden" id="syncChip" onclick="flushQueue(true)"></div>
+    <button class="install-btn hidden" id="installBtn" onclick="installApp()">📲 Instalar</button>
+  </div>
 </div>
 
 <!-- SESSION BAR -->
@@ -206,6 +225,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <button class="mbt" onclick="clearDraw()">🗑 Borrar</button>
     <button class="mbt primary" id="closeBtn" onclick="closePoly()" disabled>✓ Listo</button>
   </div>
+  <button class="ov gps-btn" id="gpsBtn" onclick="addGpsPoint()">📍 Marcar esquina donde estoy (GPS)</button>
   <button class="ov finish-btn" id="finishBtn" onclick="openReportMode()">📤 Terminar y generar reporte</button>
 </div>
 
@@ -236,6 +256,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
     <div class="err-msg hidden" id="tipoErr"></div>
     <div class="geom-box" id="geomBox">—</div>
+    <button class="btn-redraw" onclick="redrawCurrent()">↩ Redibujar este polígono (borra solo este dibujo)</button>
   </div>
 
   <!-- 2. DATOS DEL TRATAMIENTO -->
@@ -273,8 +294,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
     <div class="divider"></div>
     <div class="fg">
-      <label>Otros insumos aplicados (CRF, composta, algas u otros — separar con comas)</label>
-      <input type="text" id="fOtros" placeholder="ej. CoteN, Composta, Algas…" oninput="updateAll()">
+      <label>Otros insumos aplicados (toca los que apliquen)</label>
+      <div class="ins-grid" id="insGrid"></div>
+      <input type="text" id="fOtrosManual" placeholder="¿Otro no listado? Escríbelo aquí (separa con comas)" oninput="onOtrosChange()" style="margin-top:6px;">
+      <input type="hidden" id="fOtros">
     </div>
     <div class="fg" style="margin-top:6px;">
       <label>Notas de este polígono (opcional)</label>
@@ -391,10 +414,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
     <button class="btn-add-treat" id="btnAddTreat" onclick="addTreatClick()">➕ Guardar y dibujar otro polígono</button>
     <button class="submit-btn" onclick="genReport()">Generar reporte y compartir →</button>
+    <button class="btn-danger" onclick="resetSession()">🗑 Borrar todo y empezar la parcela de cero</button>
   </div>
 
   <div class="result" id="resultSec">
-    <div class="result-title">✅ Reporte listo para enviar</div>
+    <div class="result-title">✅ Reporte listo</div>
+    <div class="sync-box off" id="syncBox"></div>
     <img class="map-snapshot" id="mapSnapshot" alt="Mapa de la parcela"/>
     <div class="result-box" id="resultBox"></div>
     <button class="act-btn wa-btn" onclick="shareWA()">💬 Enviar por WhatsApp</button>
@@ -410,6 +435,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="modal-bg" id="installModal" onclick="if(event.target===this)this.style.display='none'">
   <div class="modal">
     <h3>📲 Dejar la app en tu pantalla de inicio</h3>
+    <div id="installWarn" class="hidden" style="background:#4a1414;border:1px solid #e53935;border-radius:8px;padding:8px 10px;margin-bottom:10px;"></div>
     <div id="installAndroid">
       <p><b>Android (Chrome):</b></p>
       <ol><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>"Instalar aplicación"</b> o <b>"Agregar a pantalla principal"</b>.</li><li>Confirma. Aparecerá el ícono <b>Parcelas BF</b> junto a tus apps.</li></ol>
@@ -424,7 +450,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <script>
-const APP_VERSION='v2 (16-dic-2026)';
+const APP_VERSION='v2.4 (17-dic-2026)';
+// ── Envío automático a Google Sheets ─────────────────────────────
+// Pegar aquí la URL del Apps Script publicado como aplicación web (termina en /exec).
+// Vacía = no se envía nada a la hoja; la app funciona igual con WhatsApp y Excel.
+const SHEETS_URL='';
+let regId='';   // identificador único de este registro (si se reenvía, la hoja lo reemplaza, no lo duplica)
 // ═══════════ STATE ═══════════
 let pts=[],mkrs=[],polyline,polygon,closed=false;
 let geoMunicipio='',geoEstado='',geoOk=false,geoLoading=false;
@@ -435,10 +466,14 @@ let mapSnapshotDataUrl='';
 let curGeom=null;               // {ha, utilHa, overlaps:[], fixedClose:bool}
 let reportMode=false;
 
-const ORDER=['Vit+T','Vit','M','N','T'];
-const PRODS=[{key:'M',initial:'M',name:'Maxifer®',span:1},{key:'N',initial:'N',name:'Nutriraíz®',span:1},{key:'T',initial:'T',name:'Trichontrol®',span:1},{key:'Vit',initial:'Vit',name:'Vitaltum®',span:1},{key:'Vit+T',initial:'Vit+T',name:'Vitaltum® + Trichontrol®',span:2}];
+const ORDER=['Vit+T','Vit','M','N','T','R'];
+const PRODS=[{key:'M',initial:'M',name:'Maxifer®',span:1},{key:'N',initial:'N',name:'Nutriraíz®',span:1},{key:'T',initial:'T',name:'Trichontrol®',span:1},{key:'Vit',initial:'Vit',name:'Vitaltum®',span:1},{key:'Vit+T',initial:'Vit+T',name:'Vitaltum® + Trichontrol®',span:1},{key:'R',initial:'R',name:'Rhizofer®',span:1}];
+// Insumos frecuentes (sacados de los registros del libro maestro). Para cambiar la lista, editar aquí.
+const INSUMOS=['Micorrizafer plus','Azofer plus','Composta','Algas marinas','Aminoácidos','Ácidos húmicos','Microelementos'];
+let insSel=[];
 const FIELD_IDS=['fTec','fProd','fCult','fSiem','fVariedad','fCiclo','fRiego','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'];
 const LOCK_IDS=['fProd','fCult','fSiem','fVariedad','fCiclo','fRiego','fMunicipio','fEstado','fCultivoOtro','fCicloOtro'];
+const MIN_M2=100;         // superficie mínima para poder registrar un polígono (bloquea)
 const UTIL_MIN_HA=0.10;   // área útil mínima (borde interior de 10 m) para seguimiento satelital
 const SMALL_HA=0.50;      // por debajo de esto, avisar que es chico para NDVI
 const $=id=>document.getElementById(id);
@@ -526,12 +561,16 @@ function closePoly(){
     showMapToast('⚠ <b>Las líneas del polígono se cruzan.</b> Toca "↩ Deshacer" hasta antes del error, o "🗑 Borrar", y marca las esquinas <b>en orden</b>, rodeando el campo (como las manecillas del reloj).');
     return;
   }
+  // 2b) Superficie mínima: menos de 100 m² (1 pixel de Sentinel-2) no se puede registrar
+  if(calcArea(pts)<MIN_M2){
+    showMapToast(`⚠ <b>El polígono mide solo ${Math.round(calcArea(pts))} m²</b> y el mínimo para registrarlo es ${MIN_M2} m² (0.01 ha, un pixel del satélite). Toca "↩ Deshacer" o "🗑 Borrar" y dibújalo más grande.`);
+    return;
+  }
   closed=true;hideMapToast();
   if(polyline){map.removeLayer(polyline);polyline=null;}
   polygon=L.polygon(pts,{color:'#ffeb3b',weight:2,fillColor:'#ffeb3b',fillOpacity:0.15}).addTo(map);
   $('undoBar').style.display='none';
   $('ptCounter').style.display='none';
-  // 3) Superficie, área útil satelital y traslapes con polígonos ya guardados
   const ha=calcArea(pts)/10000;
   const utilHa=usefulArea(pts,10)/10000;
   const overlaps=[];treatments.forEach((t,i)=>{if(polysOverlap(pts,t.pts))overlaps.push(i+1);});
@@ -545,6 +584,12 @@ function closePoly(){
   const c=getCentroid();
   reverseGeocode(c.lat,c.lng);
   updateAll();saveDraftSoon();
+}
+// Borra solo el dibujo en curso (los polígonos ya guardados y los datos del campo se conservan)
+function redrawCurrent(){
+  clearDraw();
+  $('instrBanner').innerHTML='✏ Dibuja de nuevo el polígono: toca cada esquina en orden.'+(treatments.length?' Los polígonos ya guardados se conservan.':'');
+  if(treatments.length&&sessionPolygons.length){const grp=L.featureGroup(sessionPolygons.filter(l=>l instanceof L.Polygon));setTimeout(()=>{try{map.fitBounds(grp.getBounds().pad(0.6));}catch(e){}},150);}
 }
 function renderGeomBox(){
   const g=curGeom;if(!g){$('geomBox').textContent='—';return;}
@@ -751,6 +796,28 @@ function locateMe(){
     setTimeout(()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;},2000);
   },()=>{b.textContent='🎯 Mi ubicación';b.disabled=false;alert('No se pudo obtener la ubicación. Revisa que el GPS y el permiso de ubicación estén activos.');},{enableHighAccuracy:true,timeout:15000});
 }
+// Marcar esquina con el GPS: sirve sin señal de internet (el GPS no la necesita).
+// El técnico camina a cada esquina del campo y toca el botón.
+function addGpsPoint(){
+  if(closed)return;
+  if(!navigator.geolocation){alert('Este teléfono no permite usar el GPS desde el navegador.');return;}
+  const b=$('gpsBtn');b.disabled=true;b.textContent='⏳ Leyendo GPS…';
+  const done=()=>{b.disabled=false;b.textContent='📍 Marcar esquina donde estoy (GPS)';};
+  navigator.geolocation.getCurrentPosition(p=>{
+    done();const acc=Math.round(p.coords.accuracy||0);
+    if(acc>20&&!confirm(`El GPS tiene una precisión de ±${acc} m (todavía no es buena). Espera unos segundos al aire libre y vuelve a intentar.\n\n¿Marcar la esquina de todos modos?`))return;
+    const ll=L.latLng(p.coords.latitude,p.coords.longitude);
+    if(pts.length>=3&&distM(ll,pts[0])<Math.max(8,acc)){if(confirm('Estás de nuevo en la esquina 1. ¿Cerrar el polígono?')){closePoly();return;}}
+    addPt(ll);if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(0.4),{maxZoom:19});else map.setView(ll,Math.max(map.getZoom(),18));
+    showMapToast(`✓ Esquina ${pts.length} marcada (±${acc} m). Camina a la siguiente esquina y vuelve a tocar 📍.`,true);
+    setTimeout(hideMapToast,4000);
+  },err=>{done();alert('No se pudo leer el GPS. Revisa que la ubicación esté activada y con permiso para el navegador.');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function offlineBanner(){
+  if(!navigator.onLine&&!pts.length&&$('instrBanner').style.display!=='none')
+    $('instrBanner').innerHTML='📵 <strong>Sin internet:</strong> el mapa puede verse en blanco. Camina a cada esquina del campo y toca <strong>📍 Marcar esquina</strong>. El registro se guarda y se envía cuando haya señal.';
+}
+window.addEventListener('offline',offlineBanner);
 function setStep(n){for(let i=1;i<=4;i++){const el=$('s'+i);el.classList.remove('active','done');if(i<n)el.classList.add('done');if(i===n)el.classList.add('active');}}
 
 // ═══════════ CULTIVO / CICLO ═══════════
@@ -771,6 +838,10 @@ function setTipo(t){
   if(t==='testigo'&&!$('fFQ').value){$('fFQ').value='100';}
   updateAll();
 }
+function renderInsumos(){$('insGrid').innerHTML=INSUMOS.map(n=>`<div class="ins-chip${insSel.includes(n)?' on':''}" onclick="toggleInsumo('${n}')">${n}</div>`).join('');}
+function toggleInsumo(n){const i=insSel.indexOf(n);if(i>=0)insSel.splice(i,1);else insSel.push(n);renderInsumos();onOtrosChange();}
+function onOtrosChange(){const man=$('fOtrosManual').value.split(',').map(x=>x.trim()).filter(Boolean);$('fOtros').value=[...insSel,...man].join(', ');updateAll();}
+function resetInsumos(){insSel=[];$('fOtrosManual').value='';$('fOtros').value='';renderInsumos();}
 function onFQChange(){$('fFQOtroWrap').classList.toggle('hidden',$('fFQ').value!=='otro');updateAll();}
 function addDose(){doses.push(new Set());renderDoses();updateAll();}
 function removeDose(i){if(doses.length<=1)return;doses.splice(i,1);renderDoses();updateAll();}
@@ -778,15 +849,17 @@ function toggleDoseProduct(i,key){const s=doses[i];if(key==='Vit'&&s.has('Vit+T'
 function renderDoses(){const list=$('doseList');list.innerHTML='';doses.forEach((s,idx)=>{const card=document.createElement('div');card.className='dose-card';card.id='dose'+idx;card.innerHTML=`<div class="dose-header"><span class="dose-label">Dosis ${idx+1}</span>${doses.length>1?`<button class="dose-remove" onclick="removeDose(${idx})">✕ quitar</button>`:''}</div><div class="biof-grid">${PRODS.map(p=>`<div class="biof-btn${s.has(p.key)?' on':''}" onclick="toggleDoseProduct(${idx},'${p.key}')" style="${p.span===2?'grid-column:span 2;':''}"><span class="biof-initial">${p.initial}</span>${p.name}</div>`).join('')}</div>`;list.appendChild(card);});$('doseErr').classList.add('hidden');}
 
 // ═══════════ ABBREV / KEY (reglas sin cambio respecto a v1) ═══════════
-function abrevMunicipio(m){if(!m)return'???';const sw=['de','del','la','los','las','el','y'];const w=m.trim().split(/\s+/).filter(x=>!sw.includes(x.toLowerCase()));if(w.length===1)return w[0].substring(0,5).toUpperCase();return w.map(x=>x[0]).join('').substring(0,5).toUpperCase();}
-function abrevProductor(p){if(!p)return'???';const pa=p.trim().split(/\s+/);if(pa.length>=2)return(pa[0].substring(0,2)+pa[1].substring(0,2)).toUpperCase();return pa[0].substring(0,4).toUpperCase();}
-function getCultivoCode(){const v=$('fCult').value;if(!v)return'???';if(v==='Otro'){const o=$('fCultivoOtro').value.trim();return o?o.substring(0,6).toUpperCase():'???';}return v;}
+// Quita acentos y diéresis (Á→A, Ü→U); conserva la Ñ para no cambiar CAÑA.
+function sinAcentos(s){return String(s||'').replace(/ñ/g,'\u0001').replace(/Ñ/g,'\u0002').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0001/g,'ñ').replace(/\u0002/g,'Ñ');}
+function abrevMunicipio(m){if(!m)return'???';m=sinAcentos(m);const sw=['de','del','la','los','las','el','y'];const w=m.trim().split(/\s+/).filter(x=>!sw.includes(x.toLowerCase()));if(w.length===1)return w[0].substring(0,5).toUpperCase();return w.map(x=>x[0]).join('').substring(0,5).toUpperCase();}
+function abrevProductor(p){if(!p)return'???';p=sinAcentos(p);const pa=p.trim().split(/\s+/);if(pa.length>=2)return(pa[0].substring(0,2)+pa[1].substring(0,2)).toUpperCase();return pa[0].substring(0,4).toUpperCase();}
+function getCultivoCode(){const v=$('fCult').value;if(!v)return'???';if(v==='Otro'){const o=$('fCultivoOtro').value.trim();return o?sinAcentos(o).substring(0,6).toUpperCase():'???';}return v;}
 function getFQVal(){const v=$('fFQ').value;if(!v)return'';if(v==='otro')return $('fFQOtro').value||'';return v;}
 function biofOn(){return tipo==='tratamiento';}
 function doseToStr(s){let parts=ORDER.filter(k=>s.has(k));if(!parts.length)return null;let str='';if(parts.includes('Vit+T')){str='Vit+T';parts=parts.filter(k=>k!=='Vit+T');}else if(parts.includes('Vit')){str='Vit';parts=parts.filter(k=>k!=='Vit');}if(parts.length)str=(str?str+'+':'')+parts.join('');return str;}
 function buildDosesStr(){if(!biofOn()||!doses.length)return'';const strs=doses.map(doseToStr).filter(Boolean);if(!strs.length)return'';const allSame=strs.every(s=>s===strs[0]);if(allSame)return strs.length===1?'BioF-'+strs[0]:`BioF-${strs.length}x${strs[0]}`;const groups=[];let i=0;while(i<strs.length){let j=i+1;while(j<strs.length&&strs[j]===strs[i])j++;const c=j-i;groups.push(c>1?`${c}x${strs[i]}`:strs[i]);i=j;}return'BioF:'+groups.join('+');}
 function buildDosesStrLong(){if(!biofOn()||!doses.length)return'';const strs=doses.map(doseToStr).filter(Boolean);if(!strs.length)return'';const allSame=strs.every(s=>s===strs[0]);if(allSame)return strs.length===1?'BioF-'+strs[0]:`BioF-${strs.length}x${strs[0]}`;return'BioF: '+strs.map((s,i)=>`D${i+1}(${s})`).join(' + ');}
-function getOtrosSufijo(){const o=$('fOtros').value.trim();if(!o)return'';return o.split(',')[0].trim().replace(/\s+/g,'-').substring(0,5).toUpperCase();}
+function getOtrosSufijo(){const o=$('fOtros').value.trim();if(!o)return'';return sinAcentos(o.split(',')[0].trim()).replace(/\s+/g,'-').substring(0,5).toUpperCase();}
 
 function buildIdParcela(){
   const year=new Date().getFullYear().toString().slice(-2);
@@ -886,8 +959,7 @@ function validateTreatment(){
   }
   // Avisos que se pueden aceptar
   const g=curGeom||{};
-  if(g.utilHa<UTIL_MIN_HA&&!confirm(`Este polígono es muy angosto o chico (área útil ≈ ${(g.utilHa||0).toFixed(2)} ha). El satélite casi no lo podrá medir.\n\n¿Es así el campo real? Aceptar = guardar así. Cancelar = redibujar.`))return false;
-  if(g.overlaps&&g.overlaps.length&&!confirm(`Este polígono se encima con ${g.overlaps.map(n=>'P'+n).join(', ')}. Cada polígono debe ser una franja distinta del campo.\n\n¿Guardar de todos modos?`))return false;
+  if(g.overlaps&&g.overlaps.length&&!confirm(`Este polígono se encima con ${g.overlaps.map(n=>'P'+n).join(', ')}. Cada polígono debe ser una franja distinta del campo.\n\n¿Guardar de todos modos?\n(Cancelar = redibujarlo)`)){redrawCurrent();return false;}
   const c=buildClave().clave;const dupIdx=treatments.findIndex(t=>t.clave===c);
   if(dupIdx>=0&&!confirm(`Ya registraste un polígono con la misma clave (P${dupIdx+1}: ${c}).\n\nRevisa si este es el Testigo o el de Biofertilizantes, el % de FQ y los productos. ¿Guardar de todos modos?`))return false;
   return true;
@@ -988,7 +1060,7 @@ function softResetForNextTreatment(){
   if(polyline){map.removeLayer(polyline);polyline=null;}
   if(polygon){map.removeLayer(polygon);polygon=null;}
   closed=false;curGeom=null;
-  ['fFQOtro','fOtros','fNotas','fFechaBiof'].forEach(id=>$(id).value='');
+  ['fFQOtro','fNotas','fFechaBiof'].forEach(id=>$(id).value='');resetInsumos();
   $('fFQ').value='';
   $('fFQOtroWrap').classList.add('hidden');
   setTipo('');
@@ -1101,13 +1173,13 @@ function generateMapSnapshot(callback){
     ctx.strokeStyle=st.color;ctx.lineWidth=1;ctx.strokeRect(cp.x-w/2,cp.y-9,w,17);
     ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,cp.x,cp.y);
   });
-  try{mapSnapshotDataUrl=canvas.toDataURL('image/png');}catch(e){mapSnapshotDataUrl='';}
+  try{mapSnapshotDataUrl=canvas.toDataURL('image/png');mapJpeg=canvas.toDataURL('image/jpeg',0.8);}catch(e){mapSnapshotDataUrl='';mapJpeg='';}
   $('mapSnapshot').src=mapSnapshotDataUrl;
   if(callback)callback();
 }
 
 // ═══════════ GENERAR REPORTE ═══════════
-let repMeta={};
+let repMeta={},mapJpeg='';
 function genReport(){
   // Si hay un polígono cerrado en pantalla, se valida y se guarda como el último
   if(closed&&pts.length>=3){
@@ -1160,6 +1232,7 @@ function genReport(){
     let snapped=false;
     const fireOnce=()=>{if(snapped)return;snapped=true;generateMapSnapshot(()=>{
       buildReportText();setMapMode('compact');
+      enqueueReport();
       $('resultSec').style.display='flex';
       setTimeout(()=>$('resultSec').scrollIntoView({behavior:'smooth'}),150);
       setStep(4);
@@ -1227,48 +1300,31 @@ function downloadMapImg(){
   const a=document.createElement('a');a.href=mapSnapshotDataUrl;a.download=`Mapa_${repMeta.idParcela}.png`;a.click();
 }
 
-function downloadExcel(){
-  const m=repMeta;
-  const num=v=>{const n=parseFloat(v);return isNaN(n)?'':n;};
-  // A-Y: mismas columnas que v1 (compatibles con el Registro Maestro). Z-AC: nuevas, al final.
-  const header=[
+const EXCEL_HEADER=[
     'ID Parcela','Técnico','Fecha de registro','Fecha de siembra/establecimiento',
     'Municipio','Estado','Cultivo','Variedad','Ciclo','Riego',
     'Productor','Clave tratamiento','Estado clave','Tipo','Nomenclatura','FQ',
     'Biofertilizantes','Fecha aplicación biofertilizantes','Otros insumos',
     'Superficie (ha)','Centro lat','Centro lng','Núm puntos','Polígono (coordenadas)','Notas',
-    'Revisión de parcela','Área útil satélite aprox. (ha, sin 10 m de orilla)','Alertas del polígono','Versión app'
-  ];
-  const rows=[header];
-  treatments.forEach((t,i)=>{
+    'Revisión de parcela','Área útil satélite aprox. (ha, sin 10 m de orilla)','Alertas del polígono','Versión app'];
+// Una fila por polígono. repeatParcel=true repite los datos de la parcela en cada fila (para la hoja de Google).
+function buildRows(repeatParcel){
+  const m=repMeta;
+  const num=v=>{const n=parseFloat(v);return isNaN(n)?'':n;};
+  return treatments.map((t,i)=>{
     const polyStr=t.pts.map((p,j)=>`P${j+1}:${p.lat.toFixed(6)},${p.lng.toFixed(6)}`).join(' | ');
-    const parcela = i===0
-      ? [m.idParcela,m.tec,m.fecha,m.siem||'',m.geo.municipio||'(completar)',
-         m.geo.estado||'(completar)',m.cult,m.variedad||'',m.ciclo||'',m.riego]
+    const parcela=(i===0||repeatParcel)
+      ? [m.idParcela,m.tec,m.fecha,m.siem||'',m.geo.municipio||'(completar)',m.geo.estado||'(completar)',m.cult,m.variedad||'',m.ciclo||'',m.riego]
       : ['','','','','','','','','',''];
-    rows.push([
-      ...parcela,
-      t.productor||m.prod,
-      t.clave,
-      t.missing.length?'INCOMPLETA: '+t.missing.join(', '):'Completa',
-      t.tipo==='testigo'?'Testigo':'Tratamiento',
-      t.nomen,
-      t.fqStr,
-      t.biofOn?t.doseDetail.replace(/\n/g,' ; ').trim():'No aplica',
-      t.fechaBiof||'',
-      t.otros||'',
-      num(t.ha),
-      num(t.centro.lat.toFixed(6)),
-      num(t.centro.lng.toFixed(6)),
-      t.pts.length,
-      polyStr,
-      t.notas||'',
-      m.revision+(m.nota?' — Nota: '+m.nota:''),
-      num(t.utilHa),
-      t.alertas||'',
-      APP_VERSION
-    ]);
+    return [...parcela,t.productor||m.prod,t.clave,t.missing.length?'INCOMPLETA: '+t.missing.join(', '):'Completa',
+      t.tipo==='testigo'?'Testigo':'Tratamiento',t.nomen,t.fqStr,t.biofOn?t.doseDetail.replace(/\n/g,' ; ').trim():'No aplica',
+      t.fechaBiof||'',t.otros||'',num(t.ha),num(t.centro.lat.toFixed(6)),num(t.centro.lng.toFixed(6)),t.pts.length,polyStr,t.notas||'',
+      m.revision+(m.nota?' — Nota: '+m.nota:''),num(t.utilHa),t.alertas||'',APP_VERSION];
   });
+}
+function downloadExcel(){
+  const m=repMeta;
+  const rows=[EXCEL_HEADER,...buildRows(false)];
   const ws=XLSX.utils.aoa_to_sheet(rows);
   if(treatments.length>1){
     const last=treatments.length+1;
@@ -1296,7 +1352,7 @@ function saveDraftSoon(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraf
 function saveDraft(){
   try{
     const fields={};FIELD_IDS.forEach(id=>fields[id]=$(id).value);
-    const d={v:2,ts:Date.now(),fields,geo:{geoMunicipio,geoEstado,geoOk},treatments,pts:pts.map(p=>({lat:p.lat,lng:p.lng})),parcelNote:$('fParcelNote').value};
+    const d={v:2,ts:Date.now(),regId,fields,geo:{geoMunicipio,geoEstado,geoOk},treatments,pts:pts.map(p=>({lat:p.lat,lng:p.lng})),parcelNote:$('fParcelNote').value};
     if(!treatments.length&&!pts.length){localStorage.removeItem(DRAFT_KEY);}
     else localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
     if($('fTec').value.trim())localStorage.setItem('bf_tecnico',$('fTec').value.trim());
@@ -1314,7 +1370,7 @@ function restoreDraft(){
   geoMunicipio=d.geo.geoMunicipio;geoEstado=d.geo.geoEstado;geoOk=d.geo.geoOk;
   if(geoOk)setGeoStatus('ok',`${geoMunicipio}, ${geoEstado}`);
   else if($('fMunicipio').value){setGeoStatus('warn','Municipio y estado escritos a mano:');$('geoManualWrap').classList.remove('hidden');}
-  $('fParcelNote').value=d.parcelNote||'';
+  $('fParcelNote').value=d.parcelNote||'';regId=d.regId||'';
   treatments=d.treatments||[];
   if(treatments.length){
     lockFieldData();redrawSessionPolys();renderTreatList();updateSessionBar();
@@ -1340,7 +1396,8 @@ function resetSession(){
   sessionPolygons.forEach(l=>map.removeLayer(l));sessionPolygons=[];
   exitReportMode();
   clearDraw();
-  ['fProd','fSiem','fFQOtro','fOtros','fNotas','fVariedad','coordInput','fMunicipio','fEstado','fCultivoOtro','fCicloOtro','fFechaBiof','fParcelNote'].forEach(id=>{const el=$(id);if(el){el.value='';el.disabled=false;}});
+  resetInsumos();
+  ['fProd','fSiem','fFQOtro','fNotas','fVariedad','coordInput','fMunicipio','fEstado','fCultivoOtro','fCicloOtro','fFechaBiof','fParcelNote'].forEach(id=>{const el=$(id);if(el){el.value='';el.disabled=false;}});
   setCoordStatus('','');
   ['fCult','fRiego','fFQ','fCiclo'].forEach(id=>{const el=$(id);el.value='';el.disabled=false;});
   ['cultivoOtroWrap','variedadWrap','fFQOtroWrap','cicloOtroWrap','geoManualWrap'].forEach(id=>$(id).classList.add('hidden'));
@@ -1352,8 +1409,63 @@ function resetSession(){
   $('treatList').innerHTML='';$('pcheck').classList.add('hidden');
   $('resultSec').style.display='none';
   $('instrBanner').innerHTML='📍 Toca <strong>"Mi ubicación"</strong> o escribe las coordenadas abajo. Luego toca <strong>cada esquina del campo, en orden</strong>, rodeándolo.';
-  clearDraft();updateFinishBtn();updateAll();
+  regId='';clearDraft();updateFinishBtn();updateAll();
 }
+
+// ═══════════ COLA DE ENVÍO A GOOGLE SHEETS (funciona sin señal) ═══════════
+// Cada reporte se guarda en el teléfono (IndexedDB) y se envía en cuanto hay internet:
+// al generar el reporte, al abrir la app, al recuperar la señal y cada minuto mientras haya pendientes.
+// En Android con la app instalada, el service worker también lo intenta aunque la app esté cerrada.
+const QDB='bf_parcelas',QST='pendientes';
+function qOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(QDB,1);r.onupgradeneeded=()=>r.result.createObjectStore(QST,{keyPath:'regId'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function qAll(){const db=await qOpen();return new Promise(res=>{const r=db.transaction(QST).objectStore(QST).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);});}
+async function qPut(x){const db=await qOpen();return new Promise((res,rej)=>{const tx=db.transaction(QST,'readwrite');tx.objectStore(QST).put(x);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+async function qDel(id){const db=await qOpen();return new Promise(res=>{const tx=db.transaction(QST,'readwrite');tx.objectStore(QST).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>res();});}
+let lastSent={};   // regId -> hora de envío confirmado por la hoja
+async function enqueueReport(){
+  if(!SHEETS_URL){setSyncBox('off','📄 Envía el reporte por WhatsApp y/o descarga el Excel. (El envío automático a la hoja de Google no está configurado.)');return;}
+  if(!regId){regId='R'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);saveDraft();}
+  const rec={regId,url:SHEETS_URL,creado:new Date().toISOString(),idParcela:repMeta.idParcela,app:APP_VERSION,
+    header:EXCEL_HEADER,rows:buildRows(true),reporte:$('resultBox').textContent,mapa:mapJpeg||''};
+  try{await qPut(rec);}catch(e){setSyncBox('pend','⚠ No se pudo guardar en el teléfono. Envía por WhatsApp y descarga el Excel.');return;}
+  setSyncBox('pend','⏳ Guardado en el teléfono. Enviando a la hoja de Google…');
+  try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.sync?.register('enviar-registros');}catch(e){}
+  await flushQueue();
+}
+let flushing=false;
+async function flushQueue(manual){
+  if(flushing)return;flushing=true;
+  try{
+    const items=await qAll();
+    for(const it of items){
+      if(!navigator.onLine)break;
+      try{
+        const r=await fetch(it.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(it)});
+        const j=await r.json();
+        if(j&&j.ok){await qDel(it.regId);lastSent[it.regId]=new Date();}
+      }catch(e){}
+    }
+  }catch(e){}
+  flushing=false;
+  await refreshSyncUI(manual);
+}
+async function refreshSyncUI(manual){
+  let items=[];try{items=await qAll();}catch(e){}
+  const chip=$('syncChip');
+  if(items.length){chip.className='sync-chip pend';chip.textContent=`☁ ${items.length} por enviar`;}
+  else if(SHEETS_URL&&Object.keys(lastSent).length){chip.className='sync-chip ok';chip.textContent='☁ Enviado ✓';}
+  else chip.className='sync-chip hidden';
+  if(regId&&SHEETS_URL&&$('resultSec').style.display==='flex'){
+    const mine=items.some(x=>x.regId===regId);
+    if(!mine&&lastSent[regId])setSyncBox('ok',`✅ Enviado a la hoja de Google (${lastSent[regId].toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}). WhatsApp y Excel siguen disponibles abajo.`);
+    else if(mine)setSyncBox('pend',navigator.onLine?'⏳ Guardado en el teléfono. Reintentando el envío a la hoja de Google…':'📵 Sin señal: el registro quedó guardado en el teléfono y se enviará solo cuando haya internet. Puedes cerrar la app.');
+  }
+  if(manual&&items.length)toast(navigator.onLine?'Reintentando… si sigue sin enviarse, revisa tu conexión.':'Sin internet. Se enviará cuando haya señal.');
+}
+function setSyncBox(cls,msg){const b=$('syncBox');b.className='sync-box '+cls;b.textContent=msg;}
+window.addEventListener('online',()=>flushQueue());
+setInterval(()=>{if(window.indexedDB)qAll().then(x=>{if(x.length)flushQueue();}).catch(()=>{});},60000);
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tipo==='enviados'){(e.data.ids||[]).forEach(id=>lastSent[id]=new Date());refreshSyncUI();}});
 
 // ═══════════ INSTALAR EN EL CELULAR ═══════════
 let deferredPrompt=null;
@@ -1362,8 +1474,14 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 if(!isStandalone)$('installBtn').classList.remove('hidden');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').classList.remove('hidden');});
 window.addEventListener('appinstalled',()=>{$('installBtn').classList.add('hidden');deferredPrompt=null;});
+const APP_URL='https://cesarfgm9.github.io/Biofabrica-parcelas/';
 function installApp(){
   if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;});return;}
+  const ua=navigator.userAgent;let warn='';
+  if(location.protocol==='file:')warn=`Abriste el archivo guardado en el teléfono o la computadora; así no se puede instalar. Abre la dirección web: <b>${APP_URL}</b>`;
+  else if(/FBAN|FBAV|Instagram|WhatsApp|; wv\)/i.test(ua))warn='Estás dentro del navegador de otra app (WhatsApp/Facebook). Toca <b>⋮</b> o <b>…</b> y elige <b>"Abrir en Chrome"</b> (o Safari en iPhone); desde ahí podrás instalarla.';
+  else if(!isIOS&&/android/i.test(ua)&&!/Chrome\//.test(ua))warn='Para instalarla usa <b>Google Chrome</b>.';
+  $('installWarn').innerHTML=warn;$('installWarn').classList.toggle('hidden',!warn);
   $('installAndroid').classList.toggle('hidden',isIOS);
   $('installIOS').classList.toggle('hidden',!isIOS&&/android/i.test(navigator.userAgent));
   $('installModal').style.display='flex';
@@ -1373,7 +1491,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 
 // ═══════════ INICIO ═══════════
-$('headerSub').textContent='Versión 2 · dic-2026';
+renderInsumos();
+if(window.indexedDB)flushQueue();
+offlineBanner();
+$('headerSub').textContent='Versión 2.4 · dic-2026';
 if(!restoreDraft()){
   try{const tec=localStorage.getItem('bf_tecnico');if(tec)$('fTec').value=tec;}catch(e){}
 }
